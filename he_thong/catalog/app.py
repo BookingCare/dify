@@ -394,7 +394,7 @@ QUAN_CU = {
                "thanh xuan", "nam tu liem", "bac tu liem", "tu liem", "ha dong", "son tay", "dong anh", "gia lam",
                "soc son", "thanh tri", "me linh", "hoai duc", "thuong tin", "chuong my", "thanh oai", "quoc oai",
                "dan phuong", "phuc tho", "thach that", "ba vi", "my duc", "ung hoa", "phu xuyen", "my dinh",
-               "trung hoa", "kim ma", "giai phong", "yen nghia", "linh dam", "trau quy"],
+               "trung hoa", "kim ma", "giai phong", "yen nghia", "linh dam", "trau quy", "tay mo", "dai mo"],
     "Thành phố Hồ Chí Minh": ["thu duc", "binh thanh", "go vap", "phu nhuan", "tan binh", "tan phu", "binh tan",
                               "binh chanh", "hoc mon", "cu chi", "nha be", "can gio"]
                              + [f"quan {i}" for i in range(1, 13)] + [f"q{i}" for i in range(1, 13)],
@@ -605,12 +605,16 @@ class Catalog:
         if os.path.exists(path):
             with open(path, encoding="utf-8-sig", newline="") as f:
                 for r in csv.DictReader(f):
+                    if (r.get("chi_dung_cho") or "").strip() != "lai_xe":
+                        self.bad("CẢNH BÁO", "lai_xe/goi_tham_khao.csv", f"dòng {r.get('ma')} thiếu chi_dung_cho = lai_xe, bỏ qua")
+                        continue
                     self.goi_tk.append(dict(r, gia_tu=int(r.get("gia_tu") or 0), gia_den=int(r.get("gia_den") or 0),
                                             _ten=ten_co_so(r["co_so"]), _dc=" " + " ".join(re.findall(r"\w+", norm(r["dia_chi"]))) + " "))
         path = os.path.join(DATA_DIR, "lai_xe", "co_so_duoc_kham.csv")
         if os.path.exists(path):
             with open(path, encoding="utf-8-sig", newline="") as f:
-                self.co_so_lx = [dict(r, _ten=ten_co_so(r["ten"])) for r in csv.DictReader(f)]
+                self.co_so_lx = [dict(r, _ten=ten_co_so(r["ten"])) for r in csv.DictReader(f)
+                                 if (r.get("chi_dung_cho") or "").strip() == "lai_xe"]
         for t in sorted(LOAI_GIAY):
             if any(t in g["tags"] for g in self.goi.values()) and not self.luu_y_giay[t]:
                 self.bad("CẢNH BÁO", f"kien_thuc/giay_to/{t}.md", f"chưa có lưu ý chung cho giấy khám {LOAI_GIAY_TEN[t]}")
@@ -1027,12 +1031,25 @@ class Catalog:
             scored.append((later, -score, g["gia_tu"], m))
         return [m for *_, m in sorted(scored)]
 
+    def ten_khop_co_so(self, text):
+        """The facilities `text` really names: a fuzzy hit counts only when all the distinctive words of the
+        facility's name (or of one of its other names) are in the text, or the other way round. "Tây Mỗ, Đại Mỗ"
+        (two wards) must not become "Viện Mô phôi" because both have "mo"."""
+        words = ten_co_so(text)
+        out = []
+        for f in self.find_co_so(text) or []:
+            c = self.co_so.get(f) or {}
+            names = [c.get("ten", "")] + str(c.get("ten_goi_khac") or "").split("|")
+            if any(k and words and (k <= words or words <= k) for k in (ten_co_so(n) for n in names)):
+                out.append(f)
+        return out
+
     def loc_tham_khao(self, need):
         """Reference driving-licence packages in the customer's province and price range: those in the ward / old
         district the customer named first, then by price (no published price last)."""
         province = province_name(need.get("tinh"))
-        if not province:
-            return []
+        if not province or (need.get("muc_dich") or "") != "lai_xe":
+            return []  # reference places are for driving-licence check-ups only (chi_dung_cho = lai_xe)
         lo, hi = int(need.get("ngan_sach_tu") or 0), int(need.get("ngan_sach") or 0)
         ward = norm(re.sub(r"^(phường|xã|p\.)\s*", "", need.get("phuong_xa") or "", flags=re.I))
         quan = need.get("_quan") or []
@@ -1138,7 +1155,8 @@ class Catalog:
                 and now != "khong_doc_duoc" and KHOI_LIEN_HE_CA_NHAN not in out + "".join(extra)):
             extra.append(self.ghi_chu("goi_khong_co_hien_form", ten="; ".join(f'"{u}"' for u in t.unresolved)))
         # driving licence at a place BookingCare does not partner with for it: that place's own reference package
-        if t.purpose == "lai_xe" and self.goi_tk:
+        # (reference data is for driving-licence check-ups only: never added to any other kind of question)
+        if t.purpose == "lai_xe" and self.goi_tk and not now.startswith(("doanh_nghiep", "bv_cong_danh_sach")):
             names = ([self.co_so[f]["ten"] for f in getattr(t, "named_fac", None) or [] if f in self.co_so]
                      + [str(x) for x in t.need.get("co_so_nhac_toi") or []] + [str(x) for x in t.unresolved or []])
             shown = set(re.findall(r"GÓI THAM KHẢO (TK\d+)", out))
@@ -1216,7 +1234,7 @@ class Catalog:
                 and not re.match(r"(phường|xã|quận|huyện|p\.|q\.)\s", ward, flags=re.I)
                 and not any(norm(re.sub(r"^(phường|xã|p\.)\s*", "", ward, flags=re.I)) in phuong_cua_co_so(c.get("phuong_xa"))
                             for c in self.co_so.values())
-                and self.find_co_so(ward)):
+                and self.ten_khop_co_so(ward)):
             # "khám cho nhân viên ở Thu Cúc": the place is a facility (system), not a ward
             need = t.need = dict(need, co_so_nhac_toi=[ward], phuong_xa="")
         asks_which_fac = bool(re.search(r"\b(co so|benh vien|phong kham|trung tam y te|vien)\s+nao\b", nq))
@@ -1619,7 +1637,7 @@ class Catalog:
             suggested, note = loc_items(at)
             if purpose == "lai_xe" and at is None:
                 # partner packages first; when they are fewer than the list holds, reference places fill it up
-                tk = self.loc_tham_khao(need)[:max(0, MAX_GOI - len(suggested))]
+                tk = self.loc_tham_khao(dict(need, muc_dich=purpose))[:max(0, MAX_GOI - len(suggested))]
             if tk and not suggested:
                 note_key, note = "lai_xe_chi_tham_khao", self.ghi_chu(
                     "lai_xe_chi_tham_khao", tinh=province_name(need.get("tinh")),
