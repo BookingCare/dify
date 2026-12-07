@@ -9,7 +9,7 @@ of its "Gộp nhu cầu" step) and gets back the two blocks its answer step read
   luu_y_chung the general "before you go" notes shared by the reference sheet
 Every package item starts with a header line lai_xe_chon.py reads:
   [DAT_LICH] ma=4484 | gia=350000 | tinh=Hà Nội | dia_chi=...
-Packages are filtered by province and price (every match is passed on, lai_xe_chon.py orders them); regulations
+Packages are filtered by province here, by licence class and price in lai_xe_chon.py (which orders them); regulations
 are ranked by BM25 on words without diacritics. Data is read again whenever a file it comes from changes.
 Standard library only.
 """
@@ -215,9 +215,8 @@ class Items:
         n = len(self.toks)
         self.idf = {w: math.log(1 + (n - c + 0.5) / (c + 0.5)) for w, c in df.items()}
 
-    def where(self, loai, tinh=None, lo=0, hi=None):
-        return [{"content": it["text"]} for it in self.items if it["loai"] in loai
-                and (tinh is None or it["tinh"] == tinh) and lo <= it["gia"] and (hi is None or it["gia"] <= hi)]
+    def where(self, loai, tinh=None):
+        return [{"content": it["text"]} for it in self.items if it["loai"] in loai and (tinh is None or it["tinh"] == tinh)]
 
     def bm25(self, query, k=TOP_QUY_DINH, k1=1.2, b=0.75):
         q = set(norm(query))
@@ -247,16 +246,15 @@ def items():
 
 
 def tra_cuu(yeu_cau):
-    """yeu_cau: the "Gộp nhu cầu" step's JSON (nhu_cau, tinh, gia_min, gia_max, q_co_so, q_quy_dinh, tim_noi_kham,
-    noi_khac, da_neu). Returns {"noi_kham", "quy_dinh", "da_neu"} for the answer step."""
+    """yeu_cau: the "Gộp nhu cầu" step's JSON (nhu_cau, tinh, q_co_so, q_quy_dinh, tim_noi_kham,
+    noi_khac, da_neu). Returns {"noi_kham", "quy_dinh", "da_neu", "form"} for the answer step ("form": the choice
+    panel shown after the answer, or "")."""
     y = json.loads(yeu_cau) if isinstance(yeu_cau, str) else (yeu_cau or {})
     db = items()
     tinh = y.get("tinh") or ""
-    lo, hi = int(float(y.get("gia_min") or 0)), int(float(y.get("gia_max") or 0)) or None
-    return chon(
+    return chon(  # every package of the province: lai_xe_chon.py filters by class and price, and says which fails
         nhu_cau=y.get("nhu_cau") or "{}", tim_noi_kham=str(y.get("tim_noi_kham", "false")),
-        dat_lich=db.where({"dat_lich"}, tinh, lo, hi), tham_khao=db.where({"tham_khao"}, tinh, lo, hi),
-        tham_khao_rong=db.where({"tham_khao"}, tinh),
+        dat_lich=db.where({"dat_lich"}, tinh), tham_khao=db.where({"tham_khao"}, tinh),
         # a facility named: every package, lai_xe_chon.py keeps the ones whose facility name matches
         theo_ten=db.where({"dat_lich", "tham_khao"}) if (y.get("q_co_so") or "").strip() else [],
         quy_dinh=db.bm25(y.get("q_quy_dinh") or ""), luu_y_chung=db.where({"luu_y_chung"}),
