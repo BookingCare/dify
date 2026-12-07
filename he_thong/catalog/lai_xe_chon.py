@@ -222,23 +222,28 @@ def khong_dat(all_, hop_hang, hop_gia, noi_o, dk_hang, dk_gia):
             + ". Gợi ý khách nới khoảng giá.")
 
 
-# The choice panel (US5) shown after the answer when the province is not known yet: Dify's chat renders it as a form
-# whose "Tìm gói" button sends the choices as the customer's next message ("khu_vuc: Hà Nội\nhang_bang: ...").
-# "Dùng vị trí của tôi" waits for US2 (location).
+# The choice panel (US5), shown in the opening message and after an answer while the province is not known: Dify's
+# chat renders it as a form whose "Tìm gói" button sends the choices as the customer's next message, one line per
+# field, "<field name>: <value>". Dify allows only letters, digits, "_" and "-" in a field name, so the space in
+# "Khu vực" is U+FFA0 (HALFWIDTH HANGUL FILLER: a letter that shows as a blank). "Dùng vị trí của tôi" waits for US2.
+SPACE = "\uffa0"
+TEN_O = {k: k.replace(" ", SPACE) for k in ("Khu vực", "Nơi ở", "Hạng bằng", "Nhu cầu", "Khoảng giá", "Giá")}
 FORM = """
 
 <form data-format="text">
-<label for="khu_vuc">Khu vực (bắt buộc)</label>
-<input type="select" name="khu_vuc" data-options='["Hà Nội", "TP.HCM", "Tỉnh khác"]' />
-<label for="quan_phuong">Quận / phường bạn ở, hoặc tên tỉnh nếu chọn Tỉnh khác (không bắt buộc)</label>
-<input type="text" name="quan_phuong" placeholder="Ví dụ: Cầu Giấy" />
-<label for="hang_bang">Hạng bằng (không bắt buộc)</label>
-<input type="select" name="hang_bang" data-options='["Xe máy", "Ô tô cá nhân", "Hành nghề (xe tải, xe khách)"]' />
-<label for="hang_bang_khac">Hoặc nhập nhu cầu</label>
-<input type="text" name="hang_bang_khac" placeholder="Ví dụ: đổi bằng B2" />
-<label for="khoang_gia">Khoảng giá (không bắt buộc)</label>
-<input type="select" name="khoang_gia" data-options='["Dưới 500.000đ", "500.000đ – 1 triệu", "Trên 1 triệu"]' />
-<label for="gia_khac">Hoặc nhập giá</label>
-<input type="text" name="gia_khac" placeholder="Ví dụ: dưới 300k" />
+<label for="{Khu vực}">Khu vực (bắt buộc)</label>
+<input type="select" name="{Khu vực}" data-options='["Hà Nội", "TP.HCM", "Tỉnh khác"]' />
+<label for="{Nơi ở}">Quận / phường bạn ở, hoặc tên tỉnh nếu chọn Tỉnh khác (không bắt buộc)</label>
+<input type="text" name="{Nơi ở}" placeholder="Ví dụ: Cầu Giấy" />
+<label for="{Hạng bằng}">Hạng bằng (không bắt buộc)</label>
+<input type="select" name="{Hạng bằng}" data-options='["Xe máy", "Ô tô cá nhân", "Hành nghề (xe tải, xe khách)"]' />
+<label for="{Nhu cầu}">Hoặc nhập nhu cầu</label>
+<input type="text" name="{Nhu cầu}" placeholder="Ví dụ: đổi bằng B2" />
+<label for="{Khoảng giá}">Khoảng giá (không bắt buộc)</label>
+<input type="select" name="{Khoảng giá}" data-options='["Dưới 500.000đ", "500.000đ – 1 triệu", "Trên 1 triệu"]' />
+<label for="{Giá}">Hoặc nhập giá</label>
+<input type="text" name="{Giá}" placeholder="Ví dụ: dưới 300k" />
 <button data-size="small" data-variant="primary">Tìm gói</button>
 </form>"""
+for _k, _v in TEN_O.items():
+    FORM = FORM.replace("{" + _k + "}", _v)
