@@ -114,6 +114,44 @@
           }
         }
       }
+    },
+    "/lai_xe": {
+      "post": {
+        "operationId": "lai_xe",
+        "summary": "Tra nơi khám sức khỏe lái xe, quy định và lưu ý",
+        "description": "Trợ lý khám sức khỏe lái xe: nhận JSON của bước Gộp nhu cầu, trả về JSON {noi_kham, quy_dinh, da_neu} cho bước Trả lời.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "yeu_cau"
+                ],
+                "properties": {
+                  "yeu_cau": {
+                    "type": "string",
+                    "description": "JSON do bước Gộp nhu cầu tạo (nhu_cau, tinh, gia_min, gia_max, q_co_so, q_quy_dinh, tim_noi_kham, noi_khac, da_neu)"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "JSON {noi_kham, quy_dinh, da_neu}",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   }
 }

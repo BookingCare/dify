@@ -13,6 +13,8 @@ Endpoints
   GET  /goi/<ma>        one package as the chatbot sees it (for checking)
   GET  /co_so/<ma>      one facility as the chatbot sees it
   GET  /openapi.json    OpenAPI schema of the endpoints the chatbot uses (Dify custom tool)
+  POST /lai_xe          the driving-licence bot: body {"yeu_cau": "<JSON of its Gộp nhu cầu step>"} ->
+                        JSON {"noi_kham", "quy_dinh", "da_neu"} (see lai_xe.py)
 """
 import collections
 import csv
@@ -26,6 +28,8 @@ from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
+
+import lai_xe
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
 DATA_DIR = os.environ.get("DATA_DIR", os.path.join(ROOT, "du_lieu"))
@@ -2111,9 +2115,16 @@ class Handler(BaseHTTPRequestHandler):
         self.send(404, "not found")
 
     def do_POST(self):
-        if urlparse(self.path).path.rstrip("/") != "/tra_cuu":
+        path = urlparse(self.path).path.rstrip("/")
+        if path not in ("/tra_cuu", "/lai_xe"):
             return self.send(404, "not found")
         body = self.rfile.read(int(self.headers.get("Content-Length") or 0)).decode("utf-8", "replace")
+        if path == "/lai_xe":
+            try:
+                out = lai_xe.tra_cuu(json.loads(body).get("yeu_cau") or "{}")
+            except (ValueError, AttributeError) as e:
+                return self.send(400, f"yeu_cau không đọc được: {e}")
+            return self.send(200, json.dumps(out, ensure_ascii=False), "application/json")
         ctype = self.headers.get("Content-Type") or ""
         if "x-www-form-urlencoded" in ctype:
             body = "\n".join(parse_qs(body, keep_blank_values=True).get("q", [""]))

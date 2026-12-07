@@ -1,0 +1,261 @@
+"""Driving-licence check-up bot ("Trợ lý khám sức khỏe lái xe"): its data and the lookup behind POST /lai_xe.
+
+The bot's chatflow (he_thong/scripts/build_chatflow_lai_xe.py) sends what it understood of the customer (the JSON
+of its "Gộp nhu cầu" step) and gets back the two blocks its answer step reads. All data comes from du_lieu/:
+  dat_lich    bookable packages (goi/goi.csv, muc_dich lai_xe, hien_thi 1): booking button
+  tham_khao   reference packages (lai_xe/goi_tham_khao.csv): no booking button
+  danh_sach   facilities the Department of Health lists (lai_xe/co_so_duoc_kham.csv), one item per facility
+  quy_dinh    general notes and Thông tư 36 Q&A (kien_thuc/giay_to/lai_xe.md), one item per section / question
+  luu_y_chung the general "before you go" notes shared by the reference sheet
+Every package item starts with a header line lai_xe_chon.py reads:
+  [DAT_LICH] ma=4484 | gia=350000 | tinh=Hà Nội | dia_chi=...
+Packages are filtered by province and price (every match is passed on, lai_xe_chon.py orders them); regulations
+are ranked by BM25 on words without diacritics. Data is read again whenever a file it comes from changes.
+Standard library only.
+"""
+import csv
+import json
+import math
+import os
+import re
+import threading
+import unicodedata
+
+from lai_xe_chon import main as chon
+
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
+DATA_DIR = os.environ.get("DATA_DIR", os.path.join(ROOT, "du_lieu"))
+UTM_SOURCE = "AI_laixe"  # every bookingcare.vn link this bot gives (tracking, separate from the package bot)
+SEPARATOR = "\n#####\n"  # item boundary inside a document (one facility, one section or one question)
+SOURCES = [("goi", "goi.csv"), ("co_so", "co_so.csv"), ("lai_xe", "goi_tham_khao.csv"),
+           ("lai_xe", "co_so_duoc_kham.csv"), ("kien_thuc", "giay_to", "lai_xe.md")]
+TOP_QUY_DINH = 6  # regulation items passed to the answer step
+
+
+def rows(*path):
+    return list(csv.DictReader(open(os.path.join(DATA_DIR, *path), encoding="utf-8-sig")))
+
+
+def money(v):
+    return f"{int(v):,}".replace(",", ".") + "đ"
+
+
+def utm(url):
+    if "bookingcare.vn" not in url or "utm_source=" in url:
+        return url
+    base, frag = (url.split("#", 1) + [""])[:2]
+    return base + ("&" if "?" in base else "?") + f"utm_source={UTM_SOURCE}" + (f"#{frag}" if frag else "")
+
+
+def section(md, title):
+    m = re.search(rf"(?ms)^## {re.escape(title)}\s*\n(.*?)(?=^## |\Z)", md)
+    return re.sub(r"\n{3,}", "\n\n", m.group(1)).strip() if m else ""
+
+
+def header(kind, **fields):
+    return f"[{kind}] " + " | ".join(f"{k}={v}" for k, v in fields.items())
+
+
+def dat_lich():
+    """Bookable packages: one document each."""
+    fac = {r["ma_co_so"]: r for r in rows("co_so", "co_so.csv")}
+    docs = []
+    for g in rows("goi", "goi.csv"):
+        if g["muc_dich"] != "lai_xe" or g["hien_thi"] == "0" or g["ma_co_so"] not in fac:
+            continue
+        f = fac[g["ma_co_so"]]
+        tinh = g["tinh"] or f["tinh"]
+        md_path = os.path.join(DATA_DIR, "goi", "noi_dung", f"{g['ma_goi']}.md")
+        md = open(md_path, encoding="utf-8").read() if os.path.exists(md_path) else ""
+        gia = int(g["gia_tu"] or 0)
+        price = money(gia) + (f" – {money(g['gia_den'])}" if g["gia_den"] else "") if gia else "liên hệ"
+        button = f'<button data-variant="primary" data-link="{utm(g["link"])}">Đặt lịch gói này</button>'
+        lines = [header("DAT_LICH", ma=g["ma_goi"], gia=gia, tinh=tinh, dia_chi=f["dia_chi"]),
+                 "Gói khám sức khỏe lái xe ĐẶT LỊCH ĐƯỢC qua BookingCare",
+                 f"Tên gói: {g['ten']}", f"Nơi khám: {f['ten']}", f"Địa chỉ: {f['dia_chi']}",
+                 f"Tỉnh/thành: {tinh}", f"Giá: {price}"]
+        for title, label in (("Giới thiệu", "Giới thiệu"), ("Chuẩn bị trước khi khám", "Chuẩn bị trước khi khám"),
+                             ("Lưu ý giấy tờ", "Lưu ý giấy tờ của gói")):
+            text = section(md, title)
+            if text:
+                lines.append(f"{label}:\n{text}")
+        lines.append(f"Nút đặt lịch (chép NGUYÊN dòng này): {button}")
+        docs.append({"name": f"dat_lich__{g['ma_goi']}", "text": "\n".join(lines),
+                     "meta": {"loai": "dat_lich", "tinh": tinh, "gia": gia}})
+    return docs
+
+
+def bo_nguon(text):
+    """Drop the sheet's source remarks such as "(theo Medpro)", "(nguồn: web cơ sở)": customers never see them."""
+    return re.sub(r"\s*\((?:theo|nguồn)\b[^)]*\)", "", text or "", flags=re.I).strip()
+
+
+def tach_luu_y(luu_y):
+    """The sheet's notes: 'RIÊNG CƠ SỞ: ...' (this place) and 'GIẤY TỜ: ... TRƯỚC KHI KHÁM: ...' (same everywhere)."""
+    luu_y = luu_y or ""
+    m = re.search(r"RIÊNG CƠ SỞ:\s*(.*?)(?=GIẤY TỜ:|$)", luu_y, re.S)
+    # rows written by the facility itself have no "RIÊNG CƠ SỞ:" label: everything before "GIẤY TỜ:" is theirs
+    rieng = m.group(1) if m else luu_y.split("GIẤY TỜ:", 1)[0]
+    rieng = re.sub(r"\s*Nguồn:.*$", "", rieng.strip(), flags=re.S).strip(" .")
+    chung = luu_y[luu_y.find("GIẤY TỜ:"):].strip() if "GIẤY TỜ:" in (luu_y or "") else ""
+    return rieng, chung
+
+
+TIN_CAY = {"cao": "đã xác nhận", "tb": "trung bình",
+           "thap": "THẤP – thông tin CHƯA ĐƯỢC XÁC NHẬN với cơ sở, khách nên gọi cơ sở kiểm tra trước khi đi"}
+# remarks of the sheet's editors about how a row was checked: not for customers (the level above says it)
+GHI_CHU_NOI_BO = re.compile(r"xác (thực|nhận|minh)|\bweb\b|fanpage|facebook|nguồn|lấy thông tin|tổng hợp|cần gọi", re.I)
+
+
+def tham_khao():
+    """Reference packages (facilities BookingCare does not partner with): one document each."""
+    docs, chung_all = [], []
+    for r in rows("lai_xe", "goi_tham_khao.csv"):
+        if r.get("chi_dung_cho") != "lai_xe":
+            continue
+        r = {k: bo_nguon(v) if k not in ("link_nguon", "nguon_gia") else v for k, v in r.items()}
+        gia = int(r["gia_tu"] or 0)
+        if gia:
+            price = money(gia) + (f" – {money(r['gia_den'])}" if r["gia_den"] else "")
+            ghi = (r.get("gia_ghi") or "").strip()
+            if ghi and len(ghi) <= 120:
+                price += f" ({ghi})"
+            elif ghi:
+                price += f"\nChi tiết giá: {ghi}"
+        else:
+            price = "chưa có giá (khách gọi cơ sở để hỏi)"
+        rieng, chung = tach_luu_y(r["luu_y"])
+        if chung:
+            chung_all.append(chung)
+        gio = r["gio_lam_viec"] if r["gio_lam_viec"] and "chưa có" not in r["gio_lam_viec"].lower() else ""
+        tc = r.get("do_tin_cay") or "thap"
+        lines = [header("THAM_KHAO", ma=r["ma"], gia=gia, tinh=r["tinh"], tin_cay=tc, dia_chi=r["dia_chi"]),
+                 "Nơi khám sức khỏe lái xe để THAM KHẢO (không có nút đặt lịch)",
+                 f"Tên gói: {r['ten_goi']}", f"Nơi khám: {r['co_so']}", f"Địa chỉ: {r['dia_chi']}",
+                 f"Tỉnh/thành: {r['tinh']}", f"Giá tham khảo: {price}",
+                 f"Đối tượng / hạng bằng: {r['doi_tuong']}", f"Danh mục khám: {r['danh_muc']}"]
+        if rieng:
+            lines.append(f"Lưu ý riêng của cơ sở: {rieng}")
+        if gio:
+            lines.append(f"Giờ làm việc: {gio}")
+        if r["dien_thoai"]:
+            lines.append(f"Điện thoại của cơ sở: {r['dien_thoai']}")
+        if r["ghi_chu"] and not GHI_CHU_NOI_BO.search(r["ghi_chu"]):
+            lines.append(f"Ghi chú: {r['ghi_chu']}")
+        lines.append(f"Độ tin cậy của thông tin: {TIN_CAY.get(tc, TIN_CAY['thap'])}")
+        docs.append({"name": f"tham_khao__{r['ma']}", "text": "\n".join(lines),
+                     "meta": {"loai": "tham_khao", "tinh": r["tinh"], "gia": gia}})
+    # the most common wording of the shared notes, for the quy_dinh document
+    chung = max(set(chung_all), key=chung_all.count) if chung_all else ""
+    return docs, chung
+
+
+def danh_sach():
+    by_tinh = {}
+    for r in rows("lai_xe", "co_so_duoc_kham.csv"):
+        if r.get("chi_dung_cho") != "lai_xe":
+            continue
+        by_tinh.setdefault(r["tinh"], []).append(
+            header("DANH_SACH", tinh=r["tinh"]) + "\n"
+            f"{r['ten']} có tên trong danh sách cơ sở đủ điều kiện khám sức khỏe lái xe do Sở Y tế {r['tinh']} công bố."
+            + (f"\nĐịa chỉ: {r['dia_chi']}" if r["dia_chi"] else "") + (f"\nGhi chú: {r['ghi_chu']}" if r["ghi_chu"] else ""))
+    return [{"name": "danh_sach__" + re.sub(r"\W+", "_", t), "text": SEPARATOR.join(items),
+             "meta": {"loai": "danh_sach", "tinh": t, "gia": 0}} for t, items in by_tinh.items()]
+
+
+def quy_dinh(chung):
+    md = open(os.path.join(DATA_DIR, "kien_thuc", "giay_to", "lai_xe.md"), encoding="utf-8").read()
+    chunks = []
+    for part in re.split(r"(?m)^## ", md)[1:]:
+        title, body = part.split("\n", 1)
+        body = body.strip()
+        if not body:
+            continue
+        if title.startswith("Hỏi đáp"):  # one chunk per question
+            for qa in re.split(r"\n(?=Hỏi:)", body):
+                if qa.startswith("Hỏi:"):
+                    chunks.append(f"[QUY_DINH] Khám sức khỏe lái xe – hỏi đáp theo Thông tư 36/2024/TT-BYT\n{qa.strip()}")
+        else:
+            chunks.append(f"[QUY_DINH] Khám sức khỏe lái xe – {title.strip()}\n{body}")
+    docs = [{"name": "quy_dinh", "text": SEPARATOR.join(chunks), "meta": {"loai": "quy_dinh", "tinh": "", "gia": 0}}]
+    if chung:  # its own document: the chatflow fetches it whenever places are listed
+        docs.append({"name": "luu_y_chung", "meta": {"loai": "luu_y_chung", "tinh": "", "gia": 0},
+                     "text": "[LUU_Y_CHUNG] Khám sức khỏe lái xe – Lưu ý chung khi đi khám (giấy tờ, chuẩn bị, sau khi khám)\n"
+                             + chung})
+    return docs
+
+
+def build_all():
+    ref, chung = tham_khao()
+    return dat_lich() + ref + danh_sach() + quy_dinh(chung)
+
+
+def norm(s):
+    s = unicodedata.normalize("NFD", str(s or "").lower()).replace("đ", "d")
+    return re.findall(r"\w+", "".join(c for c in s if unicodedata.category(c) != "Mn"))
+
+
+class Items:
+    """Every item of every document: {"loai", "tinh", "gia", "text"} plus a BM25 index over the regulation items."""
+
+    def __init__(self):
+        self.items = []
+        for d in build_all():
+            for part in d["text"].split(SEPARATOR):
+                self.items.append({**d["meta"], "text": part.strip()})
+        self.qd = [it for it in self.items if it["loai"] in ("quy_dinh", "danh_sach")]
+        self.toks = [norm(it["text"]) for it in self.qd]
+        self.avg = sum(map(len, self.toks)) / max(len(self.toks), 1)
+        df = {}
+        for t in self.toks:
+            for w in set(t):
+                df[w] = df.get(w, 0) + 1
+        n = len(self.toks)
+        self.idf = {w: math.log(1 + (n - c + 0.5) / (c + 0.5)) for w, c in df.items()}
+
+    def where(self, loai, tinh=None, lo=0, hi=None):
+        return [{"content": it["text"]} for it in self.items if it["loai"] in loai
+                and (tinh is None or it["tinh"] == tinh) and lo <= it["gia"] and (hi is None or it["gia"] <= hi)]
+
+    def bm25(self, query, k=TOP_QUY_DINH, k1=1.2, b=0.75):
+        q = set(norm(query))
+        scored = []
+        for it, t in zip(self.qd, self.toks):
+            tf = {}
+            for w in t:
+                if w in q:
+                    tf[w] = tf.get(w, 0) + 1
+            s = sum(self.idf[w] * f * (k1 + 1) / (f + k1 * (1 - b + b * len(t) / self.avg)) for w, f in tf.items())
+            if s > 0:
+                scored.append((s, it))
+        scored.sort(key=lambda x: -x[0])
+        return [{"content": it["text"]} for _, it in scored[:k]]
+
+
+_state = {"sig": None, "items": None, "lock": threading.Lock()}
+
+
+def items():
+    sig = tuple(os.path.getmtime(p) if os.path.exists(p) else 0
+                for p in (os.path.join(DATA_DIR, *s) for s in SOURCES))
+    with _state["lock"]:
+        if sig != _state["sig"]:
+            _state["items"], _state["sig"] = Items(), sig
+        return _state["items"]
+
+
+def tra_cuu(yeu_cau):
+    """yeu_cau: the "Gộp nhu cầu" step's JSON (nhu_cau, tinh, gia_min, gia_max, q_co_so, q_quy_dinh, tim_noi_kham,
+    noi_khac, da_neu). Returns {"noi_kham", "quy_dinh", "da_neu"} for the answer step."""
+    y = json.loads(yeu_cau) if isinstance(yeu_cau, str) else (yeu_cau or {})
+    db = items()
+    tinh = y.get("tinh") or ""
+    lo, hi = int(float(y.get("gia_min") or 0)), int(float(y.get("gia_max") or 0)) or None
+    return chon(
+        nhu_cau=y.get("nhu_cau") or "{}", tim_noi_kham=str(y.get("tim_noi_kham", "false")),
+        dat_lich=db.where({"dat_lich"}, tinh, lo, hi), tham_khao=db.where({"tham_khao"}, tinh, lo, hi),
+        tham_khao_rong=db.where({"tham_khao"}, tinh),
+        # a facility named: every package, lai_xe_chon.py keeps the ones whose facility name matches
+        theo_ten=db.where({"dat_lich", "tham_khao"}) if (y.get("q_co_so") or "").strip() else [],
+        quy_dinh=db.bm25(y.get("q_quy_dinh") or ""), luu_y_chung=db.where({"luu_y_chung"}),
+        da_neu_truoc=y.get("da_neu") or "", noi_khac=str(y.get("noi_khac", "false")))
