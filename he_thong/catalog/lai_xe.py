@@ -69,7 +69,9 @@ def dat_lich():
         md = open(md_path, encoding="utf-8").read() if os.path.exists(md_path) else ""
         gia = int(g["gia_tu"] or 0)
         price = money(gia) + (f" – {money(g['gia_den'])}" if g["gia_den"] else "") if gia else "liên hệ"
-        button = f'<button data-variant="primary" data-link="{utm(g["link"])}">Đặt lịch gói này</button>'
+        # the same lead form as the package bot (app.py LEAD_LINK), not the package's detail page
+        lead = f"https://bookingcare.vn/tu-van-nhanh?entityName=clinic&entityId={g['ma_goi']}"
+        button = f'<button data-variant="primary" data-link="{utm(lead)}">Đặt lịch gói này</button>'
         lines = [header("DAT_LICH", ma=g["ma_goi"], gia=gia, tinh=tinh, dia_chi=f["dia_chi"]),
                  "Gói khám sức khỏe lái xe ĐẶT LỊCH ĐƯỢC qua BookingCare",
                  f"Tên gói: {g['ten']}", f"Nơi khám: {f['ten']}", f"Địa chỉ: {f['dia_chi']}",
