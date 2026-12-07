@@ -152,15 +152,51 @@ def tham_khao():
     return docs, chung
 
 
+_GENERIC_CS = {"benh", "vien", "phong", "kham", "da", "khoa", "bv", "pk"}
+
+
+def _find_co_so_info(ten, tinh, co_so_rows):
+    words = set(norm(ten)) - _GENERIC_CS
+    if not words:
+        return None
+    best = None
+    best_score = 0
+    for c in co_so_rows:
+        if c.get("tinh") != tinh:
+            continue
+        names = [c.get("ten", "")] + [x for x in (c.get("ten_goi_khac") or "").split("|") if x]
+        for nm in names:
+            c_words = set(norm(nm)) - _GENERIC_CS
+            if c_words and (words <= c_words or c_words <= words):
+                score = len(words & c_words)
+                if score > best_score:
+                    best, best_score = c, score
+    return best
+
+
 def danh_sach():
+    co_so_rows = rows("co_so", "co_so.csv")
     by_tinh = {}
     for r in rows("lai_xe", "co_so_duoc_kham.csv"):
         if r.get("chi_dung_cho") != "lai_xe":
             continue
-        by_tinh.setdefault(r["tinh"], []).append(
-            header("DANH_SACH", tinh=r["tinh"]) + "\n"
-            f"{r['ten']} có tên trong danh sách cơ sở đủ điều kiện khám sức khỏe lái xe do Sở Y tế {r['tinh']} công bố."
-            + (f"\nĐịa chỉ: {r['dia_chi']}" if r["dia_chi"] else "") + (f"\nGhi chú: {r['ghi_chu']}" if r["ghi_chu"] else ""))
+        info = _find_co_so_info(r["ten"], r["tinh"], co_so_rows)
+        dia_chi = r["dia_chi"] or (info.get("dia_chi") if info else "")
+        dien_thoai = info.get("dien_thoai") if info else ""
+        website = info.get("website") if info else ""
+        lines = [
+            header("DANH_SACH", tinh=r["tinh"]),
+            f"{r['ten']} có tên trong danh sách cơ sở đủ điều kiện khám sức khỏe lái xe do Sở Y tế {r['tinh']} công bố.",
+        ]
+        if dia_chi:
+            lines.append(f"Địa chỉ: {dia_chi}")
+        if dien_thoai:
+            lines.append(f"Điện thoại: {dien_thoai}")
+        if website:
+            lines.append(f"Website: {website}")
+        if r["ghi_chu"]:
+            lines.append(f"Ghi chú: {r['ghi_chu']}")
+        by_tinh.setdefault(r["tinh"], []).append("\n".join(lines))
     return [{"name": "danh_sach__" + re.sub(r"\W+", "_", t), "text": SEPARATOR.join(items),
              "meta": {"loai": "danh_sach", "tinh": t, "gia": 0}} for t, items in by_tinh.items()]
 
@@ -245,6 +281,11 @@ def items():
         return _state["items"]
 
 
+def _match_co_so(q_co_so, text):
+    words = set(norm(q_co_so)) - {"benh", "vien", "phong", "kham", "da", "khoa", "bv", "pk"}
+    return bool(words) and words <= set(norm(text))
+
+
 def tra_cuu(yeu_cau):
     """yeu_cau: the "Gộp nhu cầu" step's JSON (nhu_cau, tinh, q_co_so, q_quy_dinh, tim_noi_kham,
     noi_khac, da_neu). Returns {"noi_kham", "quy_dinh", "da_neu", "form"} for the answer step ("form": the choice
@@ -252,10 +293,16 @@ def tra_cuu(yeu_cau):
     y = json.loads(yeu_cau) if isinstance(yeu_cau, str) else (yeu_cau or {})
     db = items()
     tinh = y.get("tinh") or ""
+    q_co_so = (y.get("q_co_so") or "").strip()
+    if not tinh and q_co_so:
+        for it in db.items:
+            if it["loai"] == "danh_sach" and _match_co_so(q_co_so, it["text"].split(" có tên trong danh sách")[0]):
+                tinh = it["tinh"]
+                break
     return chon(  # every package of the province: lai_xe_chon.py filters by class and price, and says which fails
         nhu_cau=y.get("nhu_cau") or "{}", tim_noi_kham=str(y.get("tim_noi_kham", "false")),
         dat_lich=db.where({"dat_lich"}, tinh), tham_khao=db.where({"tham_khao"}, tinh),
-        # a facility named: every package, lai_xe_chon.py keeps the ones whose facility name matches
-        theo_ten=db.where({"dat_lich", "tham_khao"}) if (y.get("q_co_so") or "").strip() else [],
+        # a facility named: every package + Sở Y tế list, lai_xe_chon.py keeps the ones whose facility name matches
+        theo_ten=db.where({"dat_lich", "tham_khao", "danh_sach"}) if q_co_so else [],
         quy_dinh=db.bm25(y.get("q_quy_dinh") or ""), luu_y_chung=db.where({"luu_y_chung"}),
         da_neu_truoc=y.get("da_neu") or "", noi_khac=str(y.get("noi_khac", "false")))

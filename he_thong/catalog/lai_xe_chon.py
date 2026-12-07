@@ -38,7 +38,7 @@ def parse(records):
             continue
         head = dict(kv.split("=", 1) for kv in m.group(2).split(" | ") if "=" in kv)
         out.append({"loai": m.group(1), "ma": head.get("ma", ""), "gia": int(head.get("gia") or 0),
-                    "dia_chi": head.get("dia_chi", ""),
+                    "tinh": head.get("tinh", ""), "dia_chi": head.get("dia_chi", ""),
                     "tin_cay": head.get("tin_cay", "cao"), "text": text.split("\n", 1)[1] if "\n" in text else ""})
     return out
 
@@ -126,24 +126,31 @@ def main(nhu_cau: str, tim_noi_kham: str, dat_lich: list, tham_khao: list, theo_
     def key(it):  # in the customer's area first, then price ascending, then how reliable
         return (not o_khu_vuc(it), it["gia"] == 0, it["gia"], TIN_CAY.get(it["tin_cay"], 2))
 
-    # a facility the customer named: the packages whose facility name contains every word of the name given
-    named = []
+    # a facility the customer named: the packages or Sở Y tế list whose facility name contains every word given
+    named, named_ds = [], []
     if co_so:
         words = set(norm(co_so).split()) - {"benh", "vien", "phong", "kham", "da", "khoa", "bv", "pk"}
         for it in parse(theo_ten):
-            m = re.search(r"Nơi khám: (.*)", it["text"])
-            if m and words and words <= set(norm(m.group(1)).split()):
-                named.append(it)
+            if it["loai"] == "DANH_SACH":
+                ten_cs = it["text"].split(" có tên trong danh sách", 1)[0]
+                if words and words <= set(norm(ten_cs).split()):
+                    named_ds.append(it)
+            else:
+                m = re.search(r"Nơi khám: (.*)", it["text"])
+                if m and words and words <= set(norm(m.group(1)).split()):
+                    named.append(it)
 
     notes, lines, chosen, form = [], [], [], ""
     shown_before = [m for m in (da_neu_truoc or "").split(",") if m]
     khac = str(noi_khac).lower() == "true"
     if named:
         notes.append(f"Khách hỏi về cơ sở: {co_so}. Các gói của cơ sở này đứng đầu danh sách.")
-    if not tinh and not named:
+    elif named_ds:
+        notes.append(f"Khách hỏi về cơ sở: {co_so}. Cơ sở chỉ có trong danh sách Sở Y tế (xem [DANH_SACH] trong QUY ĐỊNH VÀ LƯU Ý), chưa có giá và gói cụ thể. Theo mục 5.")
+    if not tinh and not named and not named_ds:
         noi = "CHƯA BIẾT TỈNH/THÀNH: theo mục 2 (bảng lựa chọn được thêm tự động sau câu trả lời)."
         form = FORM
-    elif str(tim_noi_kham).lower() != "true" and not named:
+    elif str(tim_noi_kham).lower() != "true" and not named and not named_ds:
         noi = "(Lượt này khách không hỏi nơi khám: không liệt kê nơi khám.)"
     else:
         all_ = unique(parse(dat_lich) + parse(tham_khao))
@@ -193,8 +200,9 @@ def main(nhu_cau: str, tim_noi_kham: str, dat_lich: list, tham_khao: list, theo_
                    + "\n\n".join(lines))
         else:
             noi = "(Không còn nơi nào khác để liệt kê.)"
-    # the general "before you go" notes come first, then what the question found
-    qd = [str((r or {}).get("content", "")).strip() for r in list(luu_y_chung or []) + list(quy_dinh or [])]
+    # the general "before you go" notes come first, then matched Sở Y tế facility (if any), then what the question found
+    ds_chunks = [f"[DANH_SACH] {x['text']}" for x in named_ds]
+    qd = [str((r or {}).get("content", "")).strip() for r in list(luu_y_chung or [])] + ds_chunks + [str((r or {}).get("content", "")).strip() for r in list(quy_dinh or [])]
     qd = list(dict.fromkeys(qd))
     codes = [x["ma"] for x in chosen]
     da_neu = ",".join(dict.fromkeys((shown_before if khac else []) + codes)) if codes else (da_neu_truoc or "")
