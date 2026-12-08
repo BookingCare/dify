@@ -34,9 +34,9 @@ SOURCES = [("goi", "goi.csv"), ("co_so", "co_so.csv"), ("lai_xe", "goi_tham_khao
            ("lai_xe", "co_so_duoc_kham.csv"), ("kien_thuc", "giay_to", "lai_xe.md")]
 TOP_QUY_DINH = 6  # regulation items passed to the answer step
 # Phone numbers of places that cannot be booked through BookingCare are not given to the bot: it shows a
-# "Xem số điện thoại" button instead, which opens GET <PUBLIC_URL>/sdt?ma=... (app.py logs the click, then shows the
-# number; the lái xe page's script fetches it and shows the number in place). PUBLIC_URL is where browsers reach
-# this API.
+# "Xem số điện thoại" button instead, linking GET <PUBLIC_URL>/sdt?ma=...: the lái xe page's script takes the link off
+# the button, and a click fetches the number (app.py logs it) and shows it in place; opened without the script, the
+# link logs the click and redirects to tel:. PUBLIC_URL is where browsers reach this API.
 PUBLIC_URL = os.environ.get("PUBLIC_URL", "https://goikham-catalog.dev.bookingcare.vn").rstrip("/")
 
 

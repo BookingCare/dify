@@ -11,7 +11,8 @@ Endpoints
                         optional first line "TRUOC: <ids>" and last line "HOI: <customer question>"
   GET  /bao_cao         data quality report (errors / warnings per file and row)
   GET  /sdt?ma=...      the lái xe bot's "Xem số điện thoại" button (place without booking): logs the click in
-                        nhat_ky/xem_sdt.csv, then shows the number (&json=1: JSON for the lái xe page's script)
+                        nhat_ky/xem_sdt.csv, then answers the number as JSON (&json=1, the lái xe page's script shows it
+                        on the button) or redirects to tel: (no page of its own)
   GET  /xem_sdt         report of those clicks (per place, latest clicks); ?dang=json|csv for data, ?tu=&den=
                         (YYYY-MM-DD) for a date range, ?test=1 for the test clicks
   GET  /goi/<ma>        one package as the chatbot sees it (for checking)
@@ -364,17 +365,11 @@ def log_xem_sdt(ma, place, headers):
         print(f"log_xem_sdt: {e}", flush=True)
 
 
-def trang_sdt(place):
-    """The page a click opens when the lái xe page's script is not there (another front, script blocked)."""
+def tel_sdt(place):
+    """The tel: link of a place's first number: where a /sdt link opened without the lái xe page's script goes."""
     so = [x.strip() for x in re.split(r"\s*/\s*|\s*;\s*", place["dien_thoai"]) if x.strip()]
-    links = "".join(f'<p><a href="tel:{re.sub(r"[^0-9+]", "", x)}">{html.escape(x)}</a></p>' for x in so)
-    ten = html.escape(place["co_so"])
-    return (f'<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
-            f"<title>Số điện thoại – {ten}</title><style>body{{font-family:-apple-system,Segoe UI,Roboto,sans-serif;"
-            "max-width:480px;margin:40px auto;padding:0 16px;color:#101828}h1{font-size:18px}a{font-size:22px;"
-            "font-weight:600;color:#085AFC;text-decoration:none}p.m{color:#667085;font-size:14px}</style></head><body>"
-            f"<h1>{ten}</h1>" + (f'<p class="m">{html.escape(place["tinh"])}</p>' if place["tinh"] else "")
-            + links + '<p class="m">Bấm vào số để gọi.</p></body></html>')
+    so = re.sub(r"[^0-9+]", "", so[0]) if so else ""
+    return "tel:" + so if len(so) >= 6 else ""  # "Chưa xác minh": no number, no link
 
 
 XEM_SDT_CONG_KHAI = ["thoi_gian", "co_so", "ten_goi", "tinh", "loai", "trang"]  # no ip / browser: the endpoint is open
@@ -2211,7 +2206,15 @@ class Handler(BaseHTTPRequestHandler):
             if (q.get("json") or [""])[0] == "1":
                 return self.send(200, json.dumps({"co_so": place["co_so"], "dien_thoai": place["dien_thoai"]},
                                                  ensure_ascii=False), "application/json", cors=True)
-            return self.send(200, trang_sdt(place), "text/html; charset=utf-8")
+            tel = tel_sdt(place)
+            if not tel:
+                return self.send(404, "không có số điện thoại này")
+            self.send_response(302)
+            self.send_header("Location", tel)
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return None
         if path == "/xem_sdt":
             q = parse_qs(urlparse(self.path).query)
             tu, den = ((q.get(k) or [""])[0].strip() for k in ("tu", "den"))
