@@ -3,13 +3,13 @@
 # Chạy trên server, trong bản clone của repo BookingCare/dify. Cần Docker (có docker compose).
 #
 # Lần đầu:
-#   sudo DOMAIN=laixe.bookingcare.vn EMAIL=<email nhận thông báo SSL> sh he_thong/deploy_lai_xe/setup.sh
+#   sudo DOMAIN=laixe.bookingcare.vn sh he_thong/deploy_lai_xe/setup.sh
 # Cập nhật code / dữ liệu (dùng lại cấu hình đã lưu ở <DIR>/.env):
 #   git pull && sudo sh he_thong/deploy_lai_xe/setup.sh
 #
 # Biến (lưu vào <DIR>/.env sau lần chạy đầu, lần sau chỉ cần truyền cái muốn đổi):
 #   DOMAIN      tên miền                               (bắt buộc lần đầu)
-#   EMAIL       email đăng ký Let's Encrypt            (bắt buộc khi SSL=1 và chưa có chứng chỉ)
+#   EMAIL       email đăng ký Let's Encrypt (tuỳ chọn; bỏ trống thì đăng ký không email, chứng chỉ vẫn tự gia hạn)
 #   SSL         1 = tự xin chứng chỉ Let's Encrypt;    0 = chỉ http (sau load balancer / thử nghiệm)   [1]
 #   APP_CODE    mã app Dify Cloud mở ở trang chủ                                          [2SRQSFcWYtvqzkT8]
 #   DIR         thư mục cài đặt                                                           [/srv/laixe]
@@ -40,9 +40,6 @@ for f in he_thong/catalog/app.py du_lieu chat_frontend/an_avatar.conf he_thong/c
   [ -e "$REPO/$f" ] || die "không thấy $REPO/$f – chạy script từ bản clone đầy đủ của repo"
 done
 CERT="$DIR/certbot/conf/live/$DOMAIN/fullchain.pem"
-if [ "$SSL" = 1 ] && [ ! -f "$CERT" ] && [ -z "$EMAIL" ]; then
-  die "lần đầu xin SSL cần EMAIL (email nhận thông báo hết hạn của Let's Encrypt)"
-fi
 
 # ---- chép code, dữ liệu, giao diện
 say "Chép code và dữ liệu vào $DIR"
@@ -102,8 +99,9 @@ if [ "$SSL" = 1 ] && [ ! -f "$CERT" ]; then
   say "Xin chứng chỉ SSL cho $DOMAIN (DNS phải đã trỏ về server này, cổng 80 mở ra Internet)"
   write_site http
   docker compose up -d
+  if [ -n "$EMAIL" ]; then CB_EMAIL="--email $EMAIL"; else CB_EMAIL="--register-unsafely-without-email"; fi
   docker compose run --rm certbot certonly --webroot -w /var/www/certbot -d "$DOMAIN" \
-    --email "$EMAIL" --agree-tos --no-eff-email --non-interactive
+    $CB_EMAIL --agree-tos --no-eff-email --non-interactive
 fi
 [ "$SSL" = 1 ] && write_site https || write_site http
 
