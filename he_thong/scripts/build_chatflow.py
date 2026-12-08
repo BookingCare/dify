@@ -47,11 +47,14 @@ def read(name):
         return f.read().strip()
 
 
-def model(temperature, max_tokens, effort=None):
-    """effort (Anthropic only): how hard the model thinks before answering; None keeps the plugin default (medium)."""
+def model(temperature, max_tokens, effort=None, thinking=None):
+    """effort (Anthropic only): how hard the model thinks before answering; None keeps the plugin default (medium).
+    thinking=False (Anthropic only) turns thinking off: the first word comes seconds sooner."""
     params = {"temperature": temperature, "max_tokens": max_tokens}
     if effort and "anthropic" in PROVIDER:
         params["effort"] = effort
+    if thinking is not None and "anthropic" in PROVIDER:
+        params["thinking"] = thinking
     if "openrouter" in PROVIDER:  # OpenRouter plugin: hide / turn off the reasoning of thinking models
         params.update({"exclude_reasoning_tokens": True, "enable_thinking": False})
     if "gemini" in PROVIDER:  # Gemini plugin names the limit max_output_tokens; least thinking (costs tokens)
