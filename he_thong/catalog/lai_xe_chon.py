@@ -156,7 +156,9 @@ def main(nhu_cau: str, tim_noi_kham: str, dat_lich: list, tham_khao: list, theo_
         all_ = unique(parse(dat_lich) + parse(tham_khao))
         partners = sorted([x for x in all_ if x["loai"] == "DAT_LICH" and hop_hang(x) and hop_gia(x)], key=key)
         refs = sorted([x for x in all_ if x["loai"] == "THAM_KHAO" and hop_hang(x) and hop_gia(x)], key=key)
-        pool = unique(named + partners + refs)
+        # a facility named and found: only its packages, not padded with other places of the province (the
+        # customer asked about that one; other bookable packages would push it down and add booking buttons)
+        pool = unique(named) if named and not khac else unique(named + partners + refs)
         if khac:  # "còn bên khác không": only places not shown in earlier turns
             pool = [x for x in pool if x["ma"] not in shown_before]
             notes.append("Khách hỏi nơi khác: các nơi dưới đây là nơi CHƯA nêu ở lượt trước. Các nơi đã nêu trước vẫn đúng; "
