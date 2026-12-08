@@ -40,6 +40,10 @@
     ".bcf-clear{white-space:nowrap;height:40px;padding:0 12px;border:0;background:transparent;color:var(--bcf-mut);font-size:14px;font-family:inherit;cursor:pointer;}",
     ".bcf-go{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 22px;border:0;border-radius:10px;background:#085AFC;color:#FFFFFF;font-size:14px;font-weight:600;font-family:inherit;cursor:pointer;}",
     ".bcf-go:hover{background:#0648CA;}",
+    ".bcf-in.err{border-color:#F04438;background:transparent;}",
+    ".bcf-err{display:none;font-size:13px;color:#D92D20;}",
+    ".bcf-err.on{display:block;}",
+    "html.dark .bcf-err,html[data-theme=dark] .bcf-err{color:#FF8A65;}",
     ".bcf.sent{opacity:.7;}",
     ".bcf.sent .bcf-chip,.bcf.sent .bcf-go,.bcf.sent .bcf-clear{cursor:default;pointer-events:none;}",
     "@media (max-width:640px){.bcf{padding:4px 14px 14px;}.bcf-row{display:flex;flex-direction:column;gap:8px;}.bcf-lb{font-size:12px;line-height:1.4;text-transform:uppercase;letter-spacing:.04em;}.bcf-chip{height:40px;padding:0 12px;}.bcf-in{height:40px;padding:0 12px;}.bcf-foot{flex-direction:column;align-items:stretch;gap:10px;padding-top:12px;}.bcf-sumrow{display:flex;align-items:center;justify-content:space-between;gap:8px;}.bcf-sum{flex:1 1 auto;color:var(--bcf-strong);}.bcf-clear{height:32px;padding:0 4px;font-size:13px;}.bcf-go{height:44px;font-size:15px;}}",
@@ -137,6 +141,11 @@
     var rowR = row("Khu vực", true);
     var cR = chipList(rowR, R, "r", "Khu vực khác");
     var inR = input(rowR.col, "Khu vực bạn muốn tìm kiếm", "Quận, phường hoặc tên tỉnh");
+    var errR = el("div", "bcf-err", "Nhập khu vực bạn muốn tìm");
+    errR.setAttribute("role", "alert");
+    rowR.col.appendChild(errR);
+    function showErrR(on) { inR.classList.toggle("err", on); errR.classList.toggle("on", on); }
+    inR.addEventListener("input", function () { if (inR.value.trim()) showErrR(false); });
     var rowL = row("Hạng bằng", false);
     var cL = chipList(rowL, L, "l", "Nhu cầu khác", null, "Khác");
     var inL = input(rowL.col, "Ví dụ: đổi bằng B2", "Nhu cầu khác");
@@ -184,6 +193,7 @@
       paint(cL, s.l, s.lc);
       paint(cG, s.g, s.gc);
       inR.style.display = s.rc ? "" : "none";
+      if (!s.rc) showErrR(false);
       inL.style.display = s.lc ? "" : "none";
       inG.style.display = s.gc ? "" : "none";
       var reg = s.rc ? (inR.value.trim() || "Khu vực khác") : R[s.r];
@@ -195,7 +205,7 @@
 
     function go() {
       if (s.sent) return;
-      if (s.rc && !inR.value.trim()) { inR.focus(); return; }
+      if (s.rc && !inR.value.trim()) { showErrR(true); inR.focus(); return; }
       var lines = ["Khu" + SP + "vực: " + (s.rc ? inR.value.trim() : R[s.r])];
       if (s.l >= 0) lines.push("Hạng" + SP + "bằng: " + L[s.l]);
       if (s.lc && inL.value.trim()) lines.push("Nhu" + SP + "cầu: " + inL.value.trim());
@@ -223,9 +233,47 @@
     for (var i = 0; i < ics.length; i++) ics[i].style.setProperty("display", "none", "important");
   }
 
+  // Nút "Xem số điện thoại" (nơi chưa đặt lịch được qua BookingCare): catalog ghi lại lượt bấm rồi trả số,
+  // số hiện ngay trên nút và nút thành link gọi. Không có script này thì nút mở trang số điện thoại của catalog.
+  var SDT = {};
+  function sdtMa(a) { var m = /[?&]ma=([^&]+)/.exec(a.getAttribute("href") || ""); return m ? m[1] : ""; }
+  function showSdt(a, so) {
+    var list = String(so).split(/\s*[\/;]\s*/).filter(function (x) { return x; });
+    var lb = a.querySelector("span") || a;
+    lb.textContent = "📞 " + list.join(" / ");
+    a.setAttribute("href", "tel:" + list[0].replace(/[^0-9+]/g, ""));
+    a.removeAttribute("target");
+    a.dataset.bcfSdt = "done";
+  }
+  function sdtClick(e) {
+    var a = e.target && e.target.closest ? e.target.closest("a[href*=\"/sdt?ma=\"]") : null;
+    if (!a || a.dataset.bcfSdt) return;
+    e.preventDefault();
+    e.stopPropagation();
+    a.dataset.bcfSdt = "wait";
+    var href = a.getAttribute("href");
+    var url = href + "&json=1&trang=" + encodeURIComponent(location.origin + location.pathname);
+    fetch(url).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (d) {
+      SDT[sdtMa(a)] = d.dien_thoai;
+      showSdt(a, d.dien_thoai);
+    }).catch(function () {
+      a.dataset.bcfSdt = "";
+      window.open(href, "_blank", "noopener");
+    });
+  }
+  document.addEventListener("click", sdtClick, true);
+  function keepSdt() { // Dify vẽ lại tin nhắn thì hiện lại số đã xem
+    var as = document.querySelectorAll("a[href*=\"/sdt?ma=\"]");
+    for (var i = 0; i < as.length; i++) {
+      var so = SDT[sdtMa(as[i])];
+      if (so && as[i].dataset.bcfSdt !== "done") showSdt(as[i], so);
+    }
+  }
+
   function tick() {
     addStyle();
     hideIcons();
+    keepSdt();
     var forms = document.querySelectorAll("form");
     for (var f = 0; f < forms.length; f++) {
       var form = forms[f];
