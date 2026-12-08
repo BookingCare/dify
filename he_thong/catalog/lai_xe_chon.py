@@ -140,9 +140,9 @@ def main(nhu_cau: str, tim_noi_kham: str, dat_lich: list, tham_khao: list, theo_
     def hop_gia(it):  # a price range chosen: only packages with a known price inside it
         return not (lo or hi) or (it["gia"] and it["gia"] >= lo and (not hi or it["gia"] <= hi))
 
-    def key(it):  # in the customer's area first, then how reliable, a known price before none; not by price
-        # (sorted() keeps the sheet's order)
-        return (not o_khu_vuc(it), TIN_CAY.get(it["tin_cay"], 2), it["gia"] == 0)
+    def key(it):  # in the customer's area first (a reference place there before a bookable package elsewhere), then
+        # bookable before reference, how reliable, a known price before none; not by price (sorted() keeps the sheet's order)
+        return (not o_khu_vuc(it), it["loai"] != "DAT_LICH", TIN_CAY.get(it["tin_cay"], 2), it["gia"] == 0)
 
     # a facility the customer named: the packages or Sở Y tế list whose facility name contains every word given
     named, named_ds = [], []
@@ -172,11 +172,10 @@ def main(nhu_cau: str, tim_noi_kham: str, dat_lich: list, tham_khao: list, theo_
         noi = "(Lượt này khách không hỏi nơi khám: không liệt kê nơi khám.)"
     else:
         all_ = unique(parse(dat_lich) + parse(tham_khao))
-        partners = sorted([x for x in all_ if x["loai"] == "DAT_LICH" and hop_hang(x) and hop_gia(x)], key=key)
-        refs = sorted([x for x in all_ if x["loai"] == "THAM_KHAO" and hop_hang(x) and hop_gia(x)], key=key)
+        places = sorted([x for x in all_ if x["loai"] in ("DAT_LICH", "THAM_KHAO") and hop_hang(x) and hop_gia(x)], key=key)
         # a facility named and found: only its packages, not padded with other places of the province (the
         # customer asked about that one; other bookable packages would push it down and add booking buttons)
-        pool = unique(named) if named and not khac else unique(named + partners + refs)
+        pool = unique(named) if named and not khac else unique(named + places)
         if not (named and not khac):  # a list of places: one package per facility (a facility named: all of its own)
             pool = mot_goi_moi_noi(pool)
         if khac:  # "còn bên khác không": only facilities not shown in earlier turns
@@ -219,7 +218,8 @@ def main(nhu_cau: str, tim_noi_kham: str, dat_lich: list, tham_khao: list, theo_
             mo_dau = ("Gói " + (dk_hang or "khám sức khỏe lái xe") + (f" ở {noi_o}" if not named else "")
                       + (f", {dk_gia}" if dk_gia else "")
                       + (f", ưu tiên nơi ở {kv}" if kv and any(o_khu_vuc(x) for x in chosen) else "")
-                      + (" (gói đặt lịch được qua BookingCare trước)" if len({x["loai"] for x in chosen}) == 2 else "")
+                      + (" (gói đặt lịch được qua BookingCare trước)" if len({x["loai"] for x in chosen}) == 2
+                         and chosen[0]["loai"] == "DAT_LICH" else "")
                       + ":")
             noi = ("Các nơi dưới đây là kết quả tìm của lượt này; nơi đã nêu ở lượt trước mà không có ở đây vẫn đúng, "
                    "KHÔNG đính chính hay bảo khách bỏ qua câu trả lời trước.\n"
