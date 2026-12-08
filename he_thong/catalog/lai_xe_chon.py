@@ -2,8 +2,8 @@
 
 Takes the items lai_xe.py found ({"content": text}, as Dify Knowledge returned chunks) and writes the two blocks the answer step reads:
   noi_kham: the places that meet every condition chosen (province, licence class, price range; US5), bookable
-            packages first, then reference places, each group sorted by (in the customer's area, price ascending,
-            how reliable the information is), at most MAX_NOI places, after the exact first sentence of the answer
+            packages first, then reference places, each group sorted by (in the customer's area, how reliable the
+            information is: "Cao" in the sheet first), otherwise in the sheet's order (not by price), at most MAX_NOI places, after the exact first sentence of the answer
             (which conditions, in which order); when nothing fits, which condition cannot be met; a reference
             place whose information is not confirmed (tin_cay=thap) carries a line telling the answer step to say so; or a line telling the answer step to ask for
             the province / to say nothing fits.
@@ -123,8 +123,8 @@ def main(nhu_cau: str, tim_noi_kham: str, dat_lich: list, tham_khao: list, theo_
     def hop_gia(it):  # a price range chosen: only packages with a known price inside it
         return not (lo or hi) or (it["gia"] and it["gia"] >= lo and (not hi or it["gia"] <= hi))
 
-    def key(it):  # in the customer's area first, then price ascending, then how reliable
-        return (not o_khu_vuc(it), it["gia"] == 0, it["gia"], TIN_CAY.get(it["tin_cay"], 2))
+    def key(it):  # in the customer's area first, then how reliable; not by price (sorted() keeps the sheet's order)
+        return (not o_khu_vuc(it), TIN_CAY.get(it["tin_cay"], 2))
 
     # a facility the customer named: the packages or Sở Y tế list whose facility name contains every word given
     named, named_ds = [], []
@@ -187,12 +187,11 @@ def main(nhu_cau: str, tim_noi_kham: str, dat_lich: list, tham_khao: list, theo_
                 chua_xn = (" – THÔNG TIN CHƯA ĐƯỢC XÁC NHẬN (thêm dòng lưu ý theo mục 3)"
                            if it["loai"] == "THAM_KHAO" and it["tin_cay"] == "thap" else "")
                 lines.append(f"--- {i}. {kind}{where}{chua_xn}\n{it['text']}")
-            # US5 criterion 5: the first sentence says the conditions and the order ("Gói bằng B ở Hà Nội, giá từ thấp
-            # đến cao:"); bookable packages come first (product decision), said only when both kinds are listed
+            # US5 criterion 5: the first sentence says the conditions ("Gói bằng B ở Hà Nội:"); bookable packages come
+            # first (product decision), said only when both kinds are listed
             mo_dau = ("Gói " + (dk_hang or "khám sức khỏe lái xe") + (f" ở {noi_o}" if not named else "")
                       + (f", {dk_gia}" if dk_gia else "")
                       + (f", ưu tiên nơi ở {kv}" if kv and any(o_khu_vuc(x) for x in chosen) else "")
-                      + ", giá từ thấp đến cao"
                       + (" (gói đặt lịch được qua BookingCare trước)" if len({x["loai"] for x in chosen}) == 2 else "")
                       + ":")
             noi = ("Các nơi dưới đây là kết quả tìm của lượt này; nơi đã nêu ở lượt trước mà không có ở đây vẫn đúng, "
