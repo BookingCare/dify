@@ -3,7 +3,8 @@
 Takes the items lai_xe.py found ({"content": text}, as Dify Knowledge returned chunks) and writes the two blocks the answer step reads:
   noi_kham: the places that meet every condition chosen (province, licence class, price range; US5), bookable
             packages first, then reference places, each group sorted by (in the customer's area, how reliable the
-            information is: "Cao" in the sheet first), otherwise in the sheet's order (not by price), at most MAX_NOI places, after the exact first sentence of the answer
+            information is: "Cao" in the sheet first, a known price before none), otherwise in the sheet's order (not
+            by price), one package per facility, at most MAX_NOI places, after the exact first sentence of the answer
             (which conditions, in which order); when nothing fits, which condition cannot be met; a reference
             place whose information is not confirmed (tin_cay=thap) carries a line telling the answer step to say so; or a line telling the answer step to ask for
             the province / to say nothing fits.
@@ -40,6 +41,22 @@ def parse(records):
         out.append({"loai": m.group(1), "ma": head.get("ma", ""), "gia": int(head.get("gia") or 0),
                     "tinh": head.get("tinh", ""), "dia_chi": head.get("dia_chi", ""),
                     "tin_cay": head.get("tin_cay", "cao"), "text": text.split("\n", 1)[1] if "\n" in text else ""})
+    return out
+
+
+def ten_noi(it):
+    """The facility of a package (normalized "Nơi khám"), so one facility takes one of the MAX_NOI places."""
+    m = re.search(r"Nơi khám: (.*)", it["text"])
+    return norm(m.group(1)) if m else it["ma"]
+
+
+def mot_goi_moi_noi(items, bo_noi=()):
+    """The first package of each facility, leaving out the facilities in bo_noi."""
+    seen, out = set(bo_noi), []
+    for it in items:
+        if ten_noi(it) not in seen:
+            seen.add(ten_noi(it))
+            out.append(it)
     return out
 
 
@@ -123,8 +140,9 @@ def main(nhu_cau: str, tim_noi_kham: str, dat_lich: list, tham_khao: list, theo_
     def hop_gia(it):  # a price range chosen: only packages with a known price inside it
         return not (lo or hi) or (it["gia"] and it["gia"] >= lo and (not hi or it["gia"] <= hi))
 
-    def key(it):  # in the customer's area first, then how reliable; not by price (sorted() keeps the sheet's order)
-        return (not o_khu_vuc(it), TIN_CAY.get(it["tin_cay"], 2))
+    def key(it):  # in the customer's area first, then how reliable, a known price before none; not by price
+        # (sorted() keeps the sheet's order)
+        return (not o_khu_vuc(it), TIN_CAY.get(it["tin_cay"], 2), it["gia"] == 0)
 
     # a facility the customer named: the packages or Sở Y tế list whose facility name contains every word given
     named, named_ds = [], []
@@ -159,8 +177,11 @@ def main(nhu_cau: str, tim_noi_kham: str, dat_lich: list, tham_khao: list, theo_
         # a facility named and found: only its packages, not padded with other places of the province (the
         # customer asked about that one; other bookable packages would push it down and add booking buttons)
         pool = unique(named) if named and not khac else unique(named + partners + refs)
-        if khac:  # "còn bên khác không": only places not shown in earlier turns
-            pool = [x for x in pool if x["ma"] not in shown_before]
+        if not (named and not khac):  # a list of places: one package per facility (a facility named: all of its own)
+            pool = mot_goi_moi_noi(pool)
+        if khac:  # "còn bên khác không": only facilities not shown in earlier turns
+            da_thay = {ten_noi(x) for x in all_ + named if x["ma"] in shown_before}
+            pool = [x for x in pool if x["ma"] not in shown_before and ten_noi(x) not in da_thay]
             notes.append("Khách hỏi nơi khác: các nơi dưới đây là nơi CHƯA nêu ở lượt trước. Các nơi đã nêu trước vẫn đúng; "
                          "không nhắc lại, không đính chính." if pool else
                          "Khách hỏi nơi khác: không còn nơi nào khác thỏa điều kiện ngoài các nơi đã nêu ở lượt trước "
@@ -174,9 +195,15 @@ def main(nhu_cau: str, tim_noi_kham: str, dat_lich: list, tham_khao: list, theo_
                             else f"Không có nơi nào ngay tại {kv}: các nơi dưới đây cùng tỉnh/thành, nêu rõ địa chỉ."))
         if hang and not can:
             notes.append(f"Hạng bằng khách nêu: {hang}.")
-        if not all_ and not named:
-            noi = (f"KHÔNG CÓ NƠI KHÁM PHÙ HỢP ở {noi_o if tinh != 'khác' else 'tỉnh/thành khách nêu'}"
-                   + (f", khu vực {kv}" if kv else "") + ". Theo mục 4.")
+        if not all_ and not named and tinh == "khác":
+            # "Tỉnh khác" (choice panel or another province named): only Hà Nội and TP.HCM have places
+            noi = ("TỈNH KHÁC: mình mới có thông tin nơi khám sức khỏe lái xe ở Hà Nội và TP.HCM. Nếu khách CHƯA nêu tên "
+                   "tỉnh/thành cụ thể (ví dụ chỉ chọn \"Khu vực: Tỉnh khác\"): nói rõ hiện mình hỗ trợ tìm nơi khám ở Hà Nội "
+                   "và TP.HCM, rồi hỏi khách đang ở tỉnh/thành nào; không đưa KHỐI LIÊN HỆ, không liệt kê nơi khám. Nếu khách "
+                   "đã nêu tên tỉnh/thành" + (f" ({kv})" if kv else "") + ": nói mình chưa có thông tin nơi khám ở đó (hiện "
+                   "mới có Hà Nội và TP.HCM), rồi kết thúc bằng KHỐI LIÊN HỆ.")
+        elif not all_ and not named:
+            noi = (f"KHÔNG CÓ NƠI KHÁM PHÙ HỢP ở {noi_o}" + (f", khu vực {kv}" if kv else "") + ". Theo mục 4.")
         elif not chosen and not khac:
             noi = "KHÔNG CÓ GÓI THỎA ĐIỀU KIỆN: " + khong_dat(all_, hop_hang, hop_gia, noi_o, dk_hang, dk_gia) + " Theo mục 4."
         elif chosen:
