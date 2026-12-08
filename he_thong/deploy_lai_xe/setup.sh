@@ -31,6 +31,7 @@ SSL=${SSL:-$(_env SSL)};                SSL=${SSL:-1}
 APP_CODE=${APP_CODE:-$(_env APP_CODE)}; APP_CODE=${APP_CODE:-2SRQSFcWYtvqzkT8}
 HTTP_PORT=${HTTP_PORT:-$(_env HTTP_PORT)};   HTTP_PORT=${HTTP_PORT:-80}
 HTTPS_PORT=${HTTPS_PORT:-$(_env HTTPS_PORT)}; HTTPS_PORT=${HTTPS_PORT:-443}
+if [ "$SSL" = 1 ]; then BASE="https://$DOMAIN/catalog"; else BASE="http://$DOMAIN/catalog"; fi
 
 [ -n "$DOMAIN" ] || die "chưa có DOMAIN (ví dụ DOMAIN=laixe.bookingcare.vn)"
 command -v docker >/dev/null || die "chưa cài Docker"
@@ -62,6 +63,7 @@ SSL=$SSL
 APP_CODE=$APP_CODE
 HTTP_PORT=$HTTP_PORT
 HTTPS_PORT=$HTTPS_PORT
+PUBLIC_URL=$BASE
 EOF
 
 # ---- nginx: server http (luôn có, phục vụ xác minh Let's Encrypt), server https khi đã có chứng chỉ
@@ -121,7 +123,6 @@ EOF
 fi
 
 # ---- schema cho custom tool trên Dify Cloud
-if [ "$SSL" = 1 ]; then BASE="https://$DOMAIN/catalog"; else BASE="http://$DOMAIN/catalog"; fi
 sed "s#\"url\": \"[^\"]*\"#\"url\": \"$BASE\"#" "$REPO/he_thong/catalog/openapi_cloud.json" > "$DIR/openapi_lai_xe.json"
 
 # ---- kiểm tra
@@ -137,6 +138,7 @@ cat <<EOF
 
 Xong. Trang chat:   ${BASE%/catalog}/
        Catalog API: $BASE/health
+       Lượt khách bấm "Xem số điện thoại": $BASE/xem_sdt
 
 Việc còn lại trên Dify Cloud (chỉ làm lần đầu hoặc khi đổi domain):
   1. Tools -> Custom -> tạo tool mới (ví dụ catalog_lai_xe), dán schema:  $DIR/openapi_lai_xe.json
