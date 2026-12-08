@@ -14,12 +14,15 @@ are ranked by BM25 on words without diacritics. Data is read again whenever a fi
 Standard library only.
 """
 import csv
+import hashlib
 import json
 import math
 import os
 import re
 import threading
 import unicodedata
+from html import escape
+from urllib.parse import quote
 
 from lai_xe_chon import main as chon
 
@@ -30,6 +33,21 @@ SEPARATOR = "\n#####\n"  # item boundary inside a document (one facility, one se
 SOURCES = [("goi", "goi.csv"), ("co_so", "co_so.csv"), ("lai_xe", "goi_tham_khao.csv"),
            ("lai_xe", "co_so_duoc_kham.csv"), ("kien_thuc", "giay_to", "lai_xe.md")]
 TOP_QUY_DINH = 6  # regulation items passed to the answer step
+# Phone numbers of places that cannot be booked through BookingCare are not given to the bot: it shows a
+# "Xem số điện thoại" button instead, which opens GET <PUBLIC_URL>/sdt?ma=... (app.py logs the click, then shows the
+# number; the lái xe page's script fetches it and shows the number in place). PUBLIC_URL is where browsers reach
+# this API.
+PUBLIC_URL = os.environ.get("PUBLIC_URL", "https://goikham-catalog.dev.bookingcare.vn").rstrip("/")
+
+
+def ma_sdt(key):
+    """Short stable id for a place's phone: no internal code (TK001) in the link the customer sees."""
+    return hashlib.sha1(key.encode("utf-8")).hexdigest()[:10]
+
+
+def nut_sdt(ma):
+    return (f'<button data-variant="secondary" data-link="{escape(PUBLIC_URL + "/sdt?ma=" + quote(ma), quote=True)}">'
+            "Xem số điện thoại</button>")
 
 
 def rows(*path):
@@ -109,8 +127,9 @@ TIN_CAY = {"cao": "đã xác nhận", "tb": "trung bình",
 GHI_CHU_NOI_BO = re.compile(r"xác (thực|nhận|minh)|\bweb\b|fanpage|facebook|nguồn|lấy thông tin|tổng hợp|cần gọi", re.I)
 
 
-def tham_khao():
-    """Reference packages (facilities BookingCare does not partner with): one document each."""
+def tham_khao(sdt):
+    """Reference packages (facilities BookingCare does not partner with): one document each. Their phone numbers go
+    into sdt (ma -> place), the documents get the button that reveals them."""
     docs, chung_all = [], []
     for r in rows("lai_xe", "goi_tham_khao.csv"):
         if r.get("chi_dung_cho") != "lai_xe":
@@ -141,7 +160,10 @@ def tham_khao():
         if gio:
             lines.append(f"Giờ làm việc: {gio}")
         if r["dien_thoai"]:
-            lines.append(f"Điện thoại của cơ sở: {r['dien_thoai']}")
+            ma = ma_sdt("tham_khao:" + r["ma"])
+            sdt[ma] = {"loai": "tham_khao", "co_so": r["co_so"], "ten_goi": r["ten_goi"], "tinh": r["tinh"],
+                       "dien_thoai": r["dien_thoai"]}
+            lines.append(f"Nút xem số điện thoại của cơ sở (chép NGUYÊN dòng này): {nut_sdt(ma)}")
         if r["ghi_chu"] and not GHI_CHU_NOI_BO.search(r["ghi_chu"]):
             lines.append(f"Ghi chú: {r['ghi_chu']}")
         lines.append(f"Độ tin cậy của thông tin: {TIN_CAY.get(tc, TIN_CAY['thap'])}")
@@ -174,7 +196,7 @@ def _find_co_so_info(ten, tinh, co_so_rows):
     return best
 
 
-def danh_sach():
+def danh_sach(sdt):
     co_so_rows = rows("co_so", "co_so.csv")
     by_tinh = {}
     for r in rows("lai_xe", "co_so_duoc_kham.csv"):
@@ -191,7 +213,9 @@ def danh_sach():
         if dia_chi:
             lines.append(f"Địa chỉ: {dia_chi}")
         if dien_thoai:
-            lines.append(f"Điện thoại: {dien_thoai}")
+            ma = ma_sdt("danh_sach:" + norm_key(r["tinh"] + " " + r["ten"]))
+            sdt[ma] = {"loai": "danh_sach", "co_so": r["ten"], "ten_goi": "", "tinh": r["tinh"], "dien_thoai": dien_thoai}
+            lines.append(f"Nút xem số điện thoại (chép NGUYÊN dòng này): {nut_sdt(ma)}")
         if website:
             lines.append(f"Website: {website}")
         if r["ghi_chu"]:
@@ -223,9 +247,13 @@ def quy_dinh(chung):
     return docs
 
 
-def build_all():
-    ref, chung = tham_khao()
-    return dat_lich() + ref + danh_sach() + quy_dinh(chung)
+def build_all(sdt):
+    ref, chung = tham_khao(sdt)
+    return dat_lich() + ref + danh_sach(sdt) + quy_dinh(chung)
+
+
+def norm_key(s):
+    return "_".join(norm(s))
 
 
 def norm(s):
@@ -238,7 +266,8 @@ class Items:
 
     def __init__(self):
         self.items = []
-        for d in build_all():
+        self.sdt = {}  # places without booking: ma -> {"loai", "co_so", "ten_goi", "tinh", "dien_thoai"}
+        for d in build_all(self.sdt):
             for part in d["text"].split(SEPARATOR):
                 self.items.append({**d["meta"], "text": part.strip()})
         self.qd = [it for it in self.items if it["loai"] in ("quy_dinh", "danh_sach")]

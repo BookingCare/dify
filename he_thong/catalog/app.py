@@ -10,6 +10,9 @@ Endpoints
   POST /tra_cuu         body = the needs JSON (raw text from the LLM) -> full context text for the answer;
                         optional first line "TRUOC: <ids>" and last line "HOI: <customer question>"
   GET  /bao_cao         data quality report (errors / warnings per file and row)
+  GET  /sdt?ma=...      the lái xe bot's "Xem số điện thoại" button (place without booking): logs the click in
+                        nhat_ky/xem_sdt.csv, then shows the number (&json=1: JSON for the lái xe page's script)
+  GET  /xem_sdt         report of those clicks (per place, latest clicks)
   GET  /goi/<ma>        one package as the chatbot sees it (for checking)
   GET  /co_so/<ma>      one facility as the chatbot sees it
   GET  /openapi.json    OpenAPI schema of the endpoints the chatbot uses (Dify custom tool)
@@ -18,6 +21,7 @@ Endpoints
 """
 import collections
 import csv
+import html
 import json
 import os
 import random
@@ -334,6 +338,60 @@ def so_dien_thoai(text):
         if so != own and so not in out:
             out.append(so)
     return out
+
+
+XEM_SDT_COT = ["thoi_gian", "ma", "loai", "co_so", "ten_goi", "tinh", "trang", "ip", "trinh_duyet"]
+
+
+def log_xem_sdt(ma, place, headers):
+    """One row in nhat_ky/xem_sdt.csv per click on a "Xem số điện thoại" button (lái xe bot, places without booking):
+    which place's number customers want. ?test=1 (tests) goes to xem_sdt_test.csv."""
+    try:
+        os.makedirs(LOG_DIR, exist_ok=True)
+        path = os.path.join(LOG_DIR, "xem_sdt_test.csv" if headers.get("_test") else "xem_sdt.csv")
+        new = not os.path.exists(path)
+        ip = (headers.get("X-Forwarded-For") or headers.get("X-Real-IP") or headers.get("_ip") or "").split(",")[0].strip()
+        with _log_lock, open(path, "a", encoding="utf-8-sig" if new else "utf-8", newline="") as f:
+            w = csv.writer(f)
+            if new:
+                w.writerow(XEM_SDT_COT)
+            w.writerow([datetime.now(VN_TZ).strftime("%Y-%m-%d %H:%M:%S"), ma, place["loai"], place["co_so"],
+                        place["ten_goi"], place["tinh"], headers.get("_trang") or "", ip,
+                        (headers.get("User-Agent") or "")[:200]])
+    except OSError as e:  # never fail the click because of the log
+        print(f"log_xem_sdt: {e}", flush=True)
+
+
+def trang_sdt(place):
+    """The page a click opens when the lái xe page's script is not there (another front, script blocked)."""
+    so = [x.strip() for x in re.split(r"\s*/\s*|\s*;\s*", place["dien_thoai"]) if x.strip()]
+    links = "".join(f'<p><a href="tel:{re.sub(r"[^0-9+]", "", x)}">{html.escape(x)}</a></p>' for x in so)
+    ten = html.escape(place["co_so"])
+    return (f'<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+            f"<title>Số điện thoại – {ten}</title><style>body{{font-family:-apple-system,Segoe UI,Roboto,sans-serif;"
+            "max-width:480px;margin:40px auto;padding:0 16px;color:#101828}h1{font-size:18px}a{font-size:22px;"
+            "font-weight:600;color:#085AFC;text-decoration:none}p.m{color:#667085;font-size:14px}</style></head><body>"
+            f"<h1>{ten}</h1>" + (f'<p class="m">{html.escape(place["tinh"])}</p>' if place["tinh"] else "")
+            + links + '<p class="m">Bấm vào số để gọi.</p></body></html>')
+
+
+def bao_cao_xem_sdt():
+    """GET /xem_sdt: clicks per place and the latest clicks, from nhat_ky/xem_sdt.csv."""
+    path = os.path.join(LOG_DIR, "xem_sdt.csv")
+    rows = list(csv.DictReader(open(path, encoding="utf-8-sig"))) if os.path.exists(path) else []
+    dem = collections.Counter((r["co_so"], r["tinh"]) for r in rows)
+    e = html.escape
+    tong = "".join(f"<tr><td>{e(c)}</td><td>{e(t)}</td><td class=n>{n}</td></tr>" for (c, t), n in dem.most_common())
+    gan = "".join(f"<tr><td>{e(r['thoi_gian'])}</td><td>{e(r['co_so'])}</td><td>{e(r['tinh'])}</td>"
+                  f"<td>{e(r['loai'])}</td><td>{e(r['trang'])}</td></tr>" for r in reversed(rows[-100:]))
+    return ('<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+            "<title>Khách xem số điện thoại</title><style>body{font-family:-apple-system,Segoe UI,Roboto,sans-serif;"
+            "margin:24px;color:#101828}table{border-collapse:collapse;margin:8px 0 28px}td,th{border-bottom:1px solid "
+            "#EAECF0;padding:6px 10px;text-align:left;font-size:14px}.n{text-align:right}h2{font-size:16px}</style>"
+            f"</head><body><h1>Khách bấm “Xem số điện thoại” (bot lái xe)</h1><p>Tổng: {len(rows)} lượt, "
+            f"{len(dem)} nơi. File đầy đủ: nhat_ky/xem_sdt.csv</p><h2>Theo nơi khám</h2><table><tr><th>Nơi khám</th>"
+            f"<th>Tỉnh</th><th class=n>Lượt</th></tr>{tong}</table><h2>100 lượt gần nhất</h2><table><tr><th>Thời gian</th>"
+            f"<th>Nơi khám</th><th>Tỉnh</th><th>Loại</th><th>Trang</th></tr>{gan}</table></body></html>")
 
 
 def log_lien_he(phones, need, question, situation, conversation):
@@ -2082,10 +2140,13 @@ def gan_utm(text):
 
 
 class Handler(BaseHTTPRequestHandler):
-    def send(self, code, body, ctype="text/plain; charset=utf-8"):
+    def send(self, code, body, ctype="text/plain; charset=utf-8", cors=False):
         data = body.encode("utf-8")
         self.send_response(code)
         self.send_header("Content-Type", ctype)
+        if cors:  # the lái xe chat page (another domain) reads /sdt?json=1
+            self.send_header("Access-Control-Allow-Origin", "*")
+            self.send_header("Cache-Control", "no-store")
         self.send_header("Content-Length", str(len(data)))
         self.end_headers()
         self.wfile.write(data)
@@ -2104,6 +2165,23 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(200, cat.danh_sach())
         if path == "/bao_cao":
             return self.send(200, cat.bao_cao())
+        if path == "/sdt":
+            q = parse_qs(urlparse(self.path).query)
+            ma = (q.get("ma") or [""])[0]
+            place = lai_xe.items().sdt.get(ma)
+            if not place:
+                return self.send(404, "không có số điện thoại này")
+            info = {k: v for k, v in self.headers.items()}
+            info["_ip"] = self.client_address[0]
+            info["_trang"] = (q.get("trang") or [""])[0][:300] or self.headers.get("Origin") or self.headers.get("Referer") or ""
+            info["_test"] = (q.get("test") or [""])[0] == "1"
+            log_xem_sdt(ma, place, info)
+            if (q.get("json") or [""])[0] == "1":
+                return self.send(200, json.dumps({"co_so": place["co_so"], "dien_thoai": place["dien_thoai"]},
+                                                 ensure_ascii=False), "application/json", cors=True)
+            return self.send(200, trang_sdt(place), "text/html; charset=utf-8")
+        if path == "/xem_sdt":
+            return self.send(200, bao_cao_xem_sdt(), "text/html; charset=utf-8")
         m = re.fullmatch(r"/goi/(\d+)", path)
         if m:
             g = cat.goi.get(m.group(1))
