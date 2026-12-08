@@ -7,7 +7,7 @@
   var P = location.pathname;
   if (P.indexOf("2SRQSFcWYtvqzkT8") === -1 && P.indexOf("sHb1Wm4ZenewL7Tn") === -1) return;
 
-  var SP = String.fromCharCode(65440);
+  var SP = " "; // dấu cách thường (U+FFA0 chỉ cần cho form gốc của Dify; iOS hiện nó thành rỗng)
   var R = ["Hà Nội", "TP.HCM"];
   var L = ["Xe máy", "Ô tô cá nhân", "Hành nghề (xe tải, xe khách)"];
   var G = ["Dưới 500.000đ", "500.000đ – 1 triệu", "Trên 1 triệu"];
