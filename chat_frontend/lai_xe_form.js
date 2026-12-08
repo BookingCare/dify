@@ -234,9 +234,7 @@
   }
 
   // Nút "Xem số điện thoại" (nơi chưa đặt lịch được qua BookingCare): catalog ghi lại lượt bấm rồi trả số,
-  // số hiện ngay trên nút và nút thành link gọi. Không có script này thì nút mở trang số điện thoại của catalog.
-  var SDT = {};
-  function sdtMa(a) { var m = /[?&]ma=([^&]+)/.exec(a.getAttribute("href") || ""); return m ? m[1] : ""; }
+  // số hiện ngay trên đúng nút được bấm (các nút khác, kể cả của cùng nơi, giữ nguyên) và nút thành link gọi. Không có script này thì nút mở trang số điện thoại của catalog.
   function showSdt(a, so) {
     var list = String(so).split(/\s*[\/;]\s*/).filter(function (x) { return x; });
     var lb = a.querySelector("span") || a;
@@ -254,7 +252,6 @@
     var href = a.getAttribute("href");
     var url = href + "&json=1&trang=" + encodeURIComponent(location.origin + location.pathname);
     fetch(url).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (d) {
-      SDT[sdtMa(a)] = d.dien_thoai;
       showSdt(a, d.dien_thoai);
     }).catch(function () {
       a.dataset.bcfSdt = "";
@@ -262,18 +259,9 @@
     });
   }
   document.addEventListener("click", sdtClick, true);
-  function keepSdt() { // Dify vẽ lại tin nhắn thì hiện lại số đã xem
-    var as = document.querySelectorAll("a[href*=\"/sdt?ma=\"]");
-    for (var i = 0; i < as.length; i++) {
-      var so = SDT[sdtMa(as[i])];
-      if (so && as[i].dataset.bcfSdt !== "done") showSdt(as[i], so);
-    }
-  }
-
   function tick() {
     addStyle();
     hideIcons();
-    keepSdt();
     var forms = document.querySelectorAll("form");
     for (var f = 0; f < forms.length; f++) {
       var form = forms[f];
