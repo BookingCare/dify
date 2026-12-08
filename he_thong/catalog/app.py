@@ -2144,9 +2144,12 @@ class Handler(BaseHTTPRequestHandler):
         data = body.encode("utf-8")
         self.send_response(code)
         self.send_header("Content-Type", ctype)
-        if cors:  # the lái xe chat page (another domain) reads /sdt?json=1
-            self.send_header("Access-Control-Allow-Origin", "*")
+        if cors:  # the lái xe chat page reads /sdt?json=1
             self.send_header("Cache-Control", "no-store")
+            # only when nothing in front adds it (s1's nginx already sends Access-Control-Allow-Origin; a second
+            # value makes browsers refuse the answer)
+            if os.environ.get("CORS_ALLOW_ORIGIN"):
+                self.send_header("Access-Control-Allow-Origin", os.environ["CORS_ALLOW_ORIGIN"])
         self.send_header("Content-Length", str(len(data)))
         self.end_headers()
         self.wfile.write(data)
