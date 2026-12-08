@@ -135,9 +135,14 @@ Hỏi: Khám bằng xe máy và bằng ô tô có khác nhau không?
 Đáp: Danh mục khám giống nhau, chỉ khác tiêu chuẩn đạt. Nhóm 1 (A1, B1, xe máy chuyên dùng) dễ nhất; Nhóm 2 (A, B) ở giữa; Nhóm 3 (C1, C, D1, D2, D, BE, C1E, CE, D1E, D2E, DE) chặt nhất.
 (Căn cứ: Điều 2 và Phụ lục I, Thông tư 36/2024/TT-BYT)
 
-Hỏi: Bị cận, loạn thị hoặc mù màu có được lái xe không?
-Đáp: Tùy mức độ và hạng bằng. Thị lực được tính khi đã đeo kính. Rối loạn nhận biết màu cơ bản thì không đủ điều kiện với một số hạng.
-(Căn cứ: Phụ lục I, Thông tư 36/2024/TT-BYT)
+Hỏi: Bị cận, viễn, loạn thị hoặc mù màu có được lái xe không? Cận bao nhiêu độ thì được thi bằng?
+Đáp: Với xe máy và ô tô cá nhân, quy định không xét số độ cận mà xét thị lực nhìn xa khi đã đeo kính (kính gọng hoặc kính áp tròng). Đeo kính đạt ngưỡng dưới đây là đủ điều kiện về thị lực, dù cận nhiều độ.
+- Nhóm 1 (A1, B1, xe máy chuyên dùng): thị lực nhìn xa hai mắt từ 4/10 trở lên, kể cả khi đeo kính. Nếu chỉ còn một mắt, mắt đó từ 4/10 trở lên.
+- Nhóm 2 (A, B – xe máy phân khối lớn, ô tô cá nhân): thị lực nhìn xa hai mắt từ 5/10 trở lên, kể cả khi đeo kính. Nếu chỉ còn một mắt, mắt đó từ 5/10 trở lên. Không bị song thị (kể cả khi đã chỉnh bằng lăng kính).
+- Nhóm 3 (C1, C, D1, D2, D, BE, C1E, CE, D1E, D2E, DE – xe tải, xe khách): xét từng mắt, kể cả khi đeo kính: mắt tốt từ 8/10 trở lên và mắt kém từ 5/10 trở lên. Riêng nhóm này có giới hạn số kính: không đủ điều kiện nếu tật khúc xạ có số kính trên +5 diop (viễn) hoặc trên -8 diop (cận). Ngoài ra không được hạn chế thị trường, song thị, quáng gà hay bệnh chói sáng.
+- Mọi nhóm: không đủ điều kiện nếu rối loạn nhận biết 3 màu cơ bản đỏ, vàng, xanh lá cây.
+Ví dụ: cận 6 độ thi bằng B (ô tô cá nhân) vẫn được nếu đeo kính nhìn xa đạt 5/10 trở lên; thi hạng C trở lên thì cận 6 độ vẫn trong giới hạn -8 diop nhưng mỗi mắt phải đạt ngưỡng của Nhóm 3. Kết luận cuối cùng do bác sĩ chuyên khoa mắt tại nơi khám đưa ra. Người đeo kính nên mang theo kính khi đi khám.
+(Căn cứ: mục Mắt, Phụ lục I, Thông tư 36/2024/TT-BYT)
 
 Hỏi: Bị tăng huyết áp, tiểu đường, động kinh có được cấp bằng không?
 Đáp: Tùy mức độ kiểm soát bệnh và hạng bằng. Riêng động kinh, đa số các trường hợp không đủ điều kiện. Bác sĩ kết luận theo Phụ lục I.

@@ -12,7 +12,8 @@ Endpoints
   GET  /bao_cao         data quality report (errors / warnings per file and row)
   GET  /sdt?ma=...      the lái xe bot's "Xem số điện thoại" button (place without booking): logs the click in
                         nhat_ky/xem_sdt.csv, then shows the number (&json=1: JSON for the lái xe page's script)
-  GET  /xem_sdt         report of those clicks (per place, latest clicks)
+  GET  /xem_sdt         report of those clicks (per place, latest clicks); ?dang=json|csv for data, ?tu=&den=
+                        (YYYY-MM-DD) for a date range, ?test=1 for the test clicks
   GET  /goi/<ma>        one package as the chatbot sees it (for checking)
   GET  /co_so/<ma>      one facility as the chatbot sees it
   GET  /openapi.json    OpenAPI schema of the endpoints the chatbot uses (Dify custom tool)
@@ -22,6 +23,7 @@ Endpoints
 import collections
 import csv
 import html
+import io
 import json
 import os
 import random
@@ -375,10 +377,36 @@ def trang_sdt(place):
             + links + '<p class="m">Bấm vào số để gọi.</p></body></html>')
 
 
-def bao_cao_xem_sdt():
-    """GET /xem_sdt: clicks per place and the latest clicks, from nhat_ky/xem_sdt.csv."""
-    path = os.path.join(LOG_DIR, "xem_sdt.csv")
+XEM_SDT_CONG_KHAI = ["thoi_gian", "co_so", "ten_goi", "tinh", "loai", "trang"]  # no ip / browser: the endpoint is open
+
+
+def doc_xem_sdt(tu="", den="", test=False):
+    """Rows of nhat_ky/xem_sdt.csv (xem_sdt_test.csv when test), within [tu, den] (YYYY-MM-DD, either may be empty)."""
+    path = os.path.join(LOG_DIR, "xem_sdt_test.csv" if test else "xem_sdt.csv")
     rows = list(csv.DictReader(open(path, encoding="utf-8-sig"))) if os.path.exists(path) else []
+    return [r for r in rows if (not tu or r["thoi_gian"][:10] >= tu) and (not den or r["thoi_gian"][:10] <= den)]
+
+
+def du_lieu_xem_sdt(rows):
+    """GET /xem_sdt?dang=json: totals, clicks per place, every click (public columns only)."""
+    dem = collections.Counter((r["co_so"], r["tinh"]) for r in rows)
+    return {"tong": len(rows), "so_noi": len(dem),
+            "theo_noi": [{"co_so": c, "tinh": t, "luot": n} for (c, t), n in dem.most_common()],
+            "luot": [{k: r.get(k, "") for k in XEM_SDT_CONG_KHAI} for r in reversed(rows)]}
+
+
+def csv_xem_sdt(rows):
+    """GET /xem_sdt?dang=csv: every click (public columns only), for Excel."""
+    out = io.StringIO()
+    w = csv.writer(out)
+    w.writerow(XEM_SDT_CONG_KHAI)
+    for r in rows:
+        w.writerow([r.get(k, "") for k in XEM_SDT_CONG_KHAI])
+    return "\ufeff" + out.getvalue()
+
+
+def bao_cao_xem_sdt(rows):
+    """GET /xem_sdt: clicks per place and the latest clicks."""
     dem = collections.Counter((r["co_so"], r["tinh"]) for r in rows)
     e = html.escape
     tong = "".join(f"<tr><td>{e(c)}</td><td>{e(t)}</td><td class=n>{n}</td></tr>" for (c, t), n in dem.most_common())
@@ -389,7 +417,8 @@ def bao_cao_xem_sdt():
             "margin:24px;color:#101828}table{border-collapse:collapse;margin:8px 0 28px}td,th{border-bottom:1px solid "
             "#EAECF0;padding:6px 10px;text-align:left;font-size:14px}.n{text-align:right}h2{font-size:16px}</style>"
             f"</head><body><h1>Khách bấm “Xem số điện thoại” (bot lái xe)</h1><p>Tổng: {len(rows)} lượt, "
-            f"{len(dem)} nơi. File đầy đủ: nhat_ky/xem_sdt.csv</p><h2>Theo nơi khám</h2><table><tr><th>Nơi khám</th>"
+            f"{len(dem)} nơi. Dữ liệu: <a href=\"?dang=csv\">tải CSV</a> · <a href=\"?dang=json\">JSON</a>. "
+            "Lọc theo ngày: thêm <code>?tu=2026-12-01&amp;den=2026-12-31</code>.</p><h2>Theo nơi khám</h2><table><tr><th>Nơi khám</th>"
             f"<th>Tỉnh</th><th class=n>Lượt</th></tr>{tong}</table><h2>100 lượt gần nhất</h2><table><tr><th>Thời gian</th>"
             f"<th>Nơi khám</th><th>Tỉnh</th><th>Loại</th><th>Trang</th></tr>{gan}</table></body></html>")
 
@@ -2184,7 +2213,17 @@ class Handler(BaseHTTPRequestHandler):
                                                  ensure_ascii=False), "application/json", cors=True)
             return self.send(200, trang_sdt(place), "text/html; charset=utf-8")
         if path == "/xem_sdt":
-            return self.send(200, bao_cao_xem_sdt(), "text/html; charset=utf-8")
+            q = parse_qs(urlparse(self.path).query)
+            tu, den = ((q.get(k) or [""])[0].strip() for k in ("tu", "den"))
+            if any(d and not re.fullmatch(r"\d{4}-\d{2}-\d{2}", d) for d in (tu, den)):
+                return self.send(400, "tu / den phải có dạng YYYY-MM-DD")
+            rows = doc_xem_sdt(tu, den, (q.get("test") or [""])[0] == "1")
+            dang = (q.get("dang") or [""])[0]
+            if dang == "json":
+                return self.send(200, json.dumps(du_lieu_xem_sdt(rows), ensure_ascii=False), "application/json; charset=utf-8")
+            if dang == "csv":
+                return self.send(200, csv_xem_sdt(rows), "text/csv; charset=utf-8")
+            return self.send(200, bao_cao_xem_sdt(rows), "text/html; charset=utf-8")
         m = re.fullmatch(r"/goi/(\d+)", path)
         if m:
             g = cat.goi.get(m.group(1))
