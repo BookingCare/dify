@@ -10,13 +10,15 @@
   Trang chat của các bot BookingCare trên Dify Cloud (gói khám, lái xe), thay giao diện chat của Dify.
   nginx phục vụ trang này ở /chat/<mã app>; trang gọi webapp API của Dify (/api/passport, /api/parameters,
   /api/chat-messages) qua proxy udify.app sẵn có của chính site, nên không cần khóa API nào.
+  Cột trái là danh sách hội thoại của người dùng này trên Dify (theo passport lưu trong trình duyệt).
   Không framework, không bước build: sửa file này là xong.
 -->
 <style>
 :root{--brand:#00968c;--brand-d:#007a72;--blue:#085AFC;--blue-d:#0648CA;--tx:#101828;--tx2:#344054;--mut:#667085;--bd:#EAECF0;--bg:#F9FAFB;--bot:#FFFFFF;--me:#E6F4F3;color-scheme:light}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%}
-body{font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:var(--tx);background:var(--bg);display:flex;flex-direction:column;height:100dvh;-webkit-text-size-adjust:100%}
+body{font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:var(--tx);background:var(--bg);display:flex;height:100dvh;overflow:hidden;-webkit-text-size-adjust:100%}
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
 button{font-family:inherit}
 .top{flex:none;display:flex;align-items:center;gap:10px;padding:10px 16px;background:#fff;border-bottom:1px solid var(--bd);padding-top:max(10px,env(safe-area-inset-top))}
 .top img{width:32px;height:32px;border-radius:8px;background:#F0F9FF;padding:4px}
@@ -88,6 +90,35 @@ button{font-family:inherit}
 .gf input,.gf select,.gf textarea{height:38px;padding:0 12px;border:1px solid #D0D5DD;border-radius:10px;font:inherit;font-size:16px;background:#fff}
 .gf textarea{height:auto;min-height:70px;padding:8px 12px}
 .gf .btn{align-self:flex-start}
+/* Danh sách hội thoại: cột trái trên máy tính, ngăn kéo trên điện thoại */
+#side{flex:none;width:272px;display:flex;flex-direction:column;background:#fff;border-right:1px solid var(--bd)}
+.side-top{flex:none;display:flex;align-items:center;gap:8px;padding:10px 12px;padding-top:max(10px,env(safe-area-inset-top));border-bottom:1px solid var(--bd)}
+.side-new{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;height:34px;border:1px solid #D0D5DD;border-radius:10px;background:#fff;color:var(--tx2);font-size:14px;font-weight:500;cursor:pointer}
+.side-new:hover{border-color:var(--brand);color:var(--brand)}
+.side-x{display:none}
+#convs{flex:1;overflow-y:auto;padding:6px 8px 12px;overscroll-behavior:contain}
+.grp{font-size:12px;font-weight:600;color:var(--mut);padding:12px 8px 4px}
+.conv{display:flex;align-items:center;gap:2px;height:38px;padding:0 4px 0 10px;border-radius:10px;color:var(--tx2);font-size:14px;cursor:pointer;user-select:none}
+.conv:hover{background:var(--bg)}
+.conv.on{background:var(--me);color:var(--tx);font-weight:500}
+.conv .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.conv .del{flex:none;display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border:0;border-radius:8px;background:transparent;color:var(--mut);cursor:pointer;opacity:0}
+.conv:hover .del,.conv.on .del,.conv .del:focus{opacity:1}
+.conv .del:hover{background:#FEE4E2;color:#B42318}
+.side-empty{padding:14px 10px;font-size:13px;color:var(--mut)}
+.more{display:block;margin:6px auto;padding:6px 12px;border:0;background:transparent;color:var(--blue);font-size:13px;cursor:pointer}
+.menu{display:none;flex:none;width:34px;height:34px;border:0;border-radius:10px;background:transparent;color:var(--tx2);align-items:center;justify-content:center;cursor:pointer}
+.menu:hover{background:var(--bg)}
+.scrim{display:none}
+.loading{padding:24px 0;text-align:center}
+@media (min-width:901px){.top .new{display:none}}
+@media (max-width:900px){
+  #side{position:fixed;z-index:20;top:0;bottom:0;left:0;width:min(300px,84vw);transform:translateX(-102%);transition:transform .2s ease;box-shadow:0 12px 32px rgba(16,24,40,.18)}
+  body.side-open #side{transform:none}
+  body.side-open .scrim{display:block;position:fixed;inset:0;z-index:19;background:rgba(16,24,40,.35)}
+  .menu{display:inline-flex}.side-x{display:inline-flex}
+  .conv .del{opacity:.75}
+}
 @media (max-width:640px){
   .wrap{padding:12px 12px 6px}.foot{padding-left:10px;padding-right:10px}
   .bcf{padding:4px 14px 14px}.bcf-row{display:flex;flex-direction:column;gap:8px}
@@ -102,7 +133,23 @@ button{font-family:inherit}
 </style>
 </head>
 <body>
+<aside id="side" aria-label="Các cuộc trò chuyện">
+  <div class="side-top">
+    <button class="side-new" id="side-new" type="button">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Cuộc trò chuyện mới
+    </button>
+    <button class="menu side-x" id="side-x" type="button" aria-label="Đóng danh sách">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+  <nav id="convs"></nav>
+</aside>
+<div class="scrim" id="scrim"></div>
+<div class="main">
 <header class="top">
+  <button class="menu" id="menu" type="button" aria-label="Các cuộc trò chuyện">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+  </button>
   <img src="/logo_bookingcare.svg" alt="BookingCare">
   <h1 id="title">Tư vấn BookingCare</h1>
   <button class="new" id="new" type="button" title="Cuộc trò chuyện mới" aria-label="Cuộc trò chuyện mới">
@@ -117,6 +164,7 @@ button{font-family:inherit}
   </form>
   <p class="note">Không nên tự ý áp dụng kiến thức y khoa, cần tham khảo ý kiến của bác sĩ. <a href="https://bookingcare.vn/thong-tin/quyen-rieng-tu-cho-tinh-nang-tro-ly-ai-tren-bookingcare-p96" rel="noreferrer" target="_blank">Quyền riêng tư</a></p>
 </footer>
+</div>
 <script>
 (function () {
   "use strict";
@@ -147,7 +195,22 @@ button{font-family:inherit}
 
   var $log = document.getElementById("log"), $msgs = document.getElementById("msgs");
   var $q = document.getElementById("q"), $send = document.getElementById("send");
-  var K_PASS = "bc-passport-" + CODE, K_PARAMS = "bc-params-" + CODE, K_CHAT = "bc-chat-" + CODE;
+  var K_PASS = "bc-passport-" + CODE, K_PARAMS = "bc-params-" + CODE, K_CHAT = "bc-chat-" + CODE, K_CONVS = "bc-convs-" + CODE;
+
+  // Biến ẩn của chatflow lấy từ link: trang cơ sở trên bookingcare.vn mở chat với ?trang=<gzip + base64 của mã cơ sở>,
+  // như script nhúng của Dify vẫn làm với inputs (gói khám dùng nó để biết khách đang xem cơ sở nào)
+  var INPUTS = {};
+  var inputsReady = (function () {
+    var v = new URLSearchParams(location.search).get("trang");
+    if (!v) return Promise.resolve();
+    function keep(x) { x = String(x || "").trim(); if (x && x.length <= 12) INPUTS.trang = x; }
+    try {
+      var bin = atob(v.replace(/ /g, "+")), bytes = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      if (bytes[0] !== 0x1f || bytes[1] !== 0x8b || !window.DecompressionStream) { keep(v); return Promise.resolve(); }
+      return new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"))).text().then(keep, function () {});
+    } catch (e) { keep(v); return Promise.resolve(); }
+  })();
 
   function load(k) { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } }
   function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
@@ -169,7 +232,7 @@ button{font-family:inherit}
     return getPassport().then(function (tok) {
       var h = { "X-App-Code": CODE, "X-App-Passport": tok };
       if (opt.body) h["Content-Type"] = "application/json";
-      return fetch("/api/" + path, { method: opt.body ? "POST" : "GET", headers: h, body: opt.body ? JSON.stringify(opt.body) : undefined, signal: opt.signal });
+      return fetch("/api/" + path, { method: opt.method || (opt.body ? "POST" : "GET"), headers: h, body: opt.body ? JSON.stringify(opt.body) : undefined, signal: opt.signal });
     }).then(function (r) {
       if (r.status === 401 && !retried) {          // passport hết hạn: lấy cái mới (là người dùng mới với Dify)
         return getPassport(true).then(function () {
@@ -540,13 +603,15 @@ button{font-family:inherit}
       }
     }
 
-    api("chat-messages", {
-      body: { inputs: {}, query: text, response_mode: "streaming", conversation_id: chat.conv || "" },
-      signal: ctrl && ctrl.signal
+    inputsReady.then(function () {
+      return api("chat-messages", {
+        body: { inputs: INPUTS, query: text, response_mode: "streaming", conversation_id: chat.conv || "" },
+        signal: ctrl && ctrl.signal
+      });
     }).then(function (r) {
       if (r.status === 404 && chat.conv) {              // hội thoại cũ không còn trên Dify: mở hội thoại mới
         chat.conv = "";
-        return api("chat-messages", { body: { inputs: {}, query: text, response_mode: "streaming", conversation_id: "" }, signal: ctrl && ctrl.signal });
+        return api("chat-messages", { body: { inputs: INPUTS, query: text, response_mode: "streaming", conversation_id: "" }, signal: ctrl && ctrl.signal });
       }
       return r;
     }).then(function (r) {
@@ -580,6 +645,7 @@ button{font-family:inherit}
       chat.msgs = chat.msgs.slice(-60);
       save(K_CHAT, chat);
       drawAll();
+      if (chat.conv) refreshConvs();
     });
   }
 
@@ -601,14 +667,109 @@ button{font-family:inherit}
   function submit() { if (busy) return; var t = $q.value; if (!t.trim()) return; $q.value = ""; grow(); updateSend(); send(t); }
   document.getElementById("composer").addEventListener("submit", function (e) { e.preventDefault(); submit(); });
   $send.addEventListener("click", function (e) { if (busy) { e.preventDefault(); stop(); } });
-  document.getElementById("new").addEventListener("click", function () {
+  function newChat() {
     if (busy) stop();
-    chat = { conv: "", msgs: [] }; save(K_CHAT, chat); drawAll(); $q.focus();
-  });
+    chat = { conv: "", msgs: [] }; save(K_CHAT, chat); drawAll(); drawConvs(); closeSide();
+    if (!MQ.matches) $q.focus();
+  }
+  document.getElementById("new").addEventListener("click", newChat);
+  document.getElementById("side-new").addEventListener("click", newChat);
+
+  // ---------- Danh sách hội thoại (của người dùng này trên Dify, theo passport của trình duyệt) ----------
+  var $convs = document.getElementById("convs");
+  var convs = load(K_CONVS) || [], convsMore = false;
+  function openSide() { document.body.classList.add("side-open"); }
+  function closeSide() { document.body.classList.remove("side-open"); }
+  document.getElementById("menu").addEventListener("click", openSide);
+  document.getElementById("side-x").addEventListener("click", closeSide);
+  document.getElementById("scrim").addEventListener("click", closeSide);
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeSide(); });
+
+  function group(ts) {
+    var d = new Date(ts * 1000), now = new Date(), day = 864e5;
+    var start = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+    if (d.getTime() >= start) return "Hôm nay";
+    if (d.getTime() >= start - day) return "Hôm qua";
+    if (d.getTime() >= start - 6 * day) return "7 ngày qua";
+    if (d.getTime() >= start - 29 * day) return "30 ngày qua";
+    return "Cũ hơn";
+  }
+  function drawConvs() {
+    $convs.innerHTML = "";
+    if (!convs.length) { $convs.appendChild(el("div", "side-empty", "Chưa có cuộc trò chuyện nào.")); return; }
+    var last = "";
+    convs.forEach(function (c) {
+      var g = group(c.updated_at || c.created_at || 0);
+      if (g !== last) { $convs.appendChild(el("div", "grp")).textContent = g; last = g; }
+      var row = el("div", "conv" + (c.id === chat.conv ? " on" : ""));
+      row.setAttribute("role", "button"); row.tabIndex = 0;
+      row.appendChild(el("span", "nm")).textContent = c.name || "Cuộc trò chuyện";
+      row.title = c.name || "";
+      var del = el("button", "del", '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>');
+      del.type = "button"; del.setAttribute("aria-label", "Xoá cuộc trò chuyện");
+      del.addEventListener("click", function (e) { e.stopPropagation(); delConv(c); });
+      row.appendChild(del);
+      row.addEventListener("click", function () { openConv(c.id); });
+      row.addEventListener("keydown", function (e) { if (e.key === "Enter") openConv(c.id); });
+      $convs.appendChild(row);
+    });
+    if (convsMore) {
+      var more = el("button", "more", "Xem thêm"); more.type = "button";
+      more.addEventListener("click", function () { refreshConvs(convs[convs.length - 1].id); });
+      $convs.appendChild(more);
+    }
+  }
+  function refreshConvs(lastId) {
+    return api("conversations?limit=100&pinned=false" + (lastId ? "&last_id=" + encodeURIComponent(lastId) : ""))
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (d) {
+        var list = (d.data || []).map(function (c) { return { id: c.id, name: c.name, created_at: c.created_at, updated_at: c.updated_at }; });
+        convs = lastId ? convs.concat(list) : list;
+        convsMore = !!d.has_more;
+        save(K_CONVS, convs.slice(0, 100));
+        drawConvs();
+      }).catch(function () {});
+  }
+  function openConv(id) {
+    if (busy) return;
+    closeSide();
+    if (id === chat.conv) return;
+    chat = { conv: id, msgs: [] };
+    drawConvs();
+    $msgs.innerHTML = ""; $msgs.appendChild(el("div", "loading")).appendChild(waiting("Đang mở cuộc trò chuyện…"));
+    api("messages?conversation_id=" + encodeURIComponent(id) + "&limit=100")
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (d) {
+        if (chat.conv !== id) return;
+        var msgs = [];
+        (d.data || []).forEach(function (m) {
+          if (m.query) msgs.push({ role: "me", text: m.query });
+          if (m.answer) msgs.push({ role: "bot", text: m.answer });
+          else if (m.status === "error" || m.error) msgs.push({ role: "bot", err: true, text: "Câu trả lời này bị lỗi." });
+        });
+        chat.msgs = msgs.slice(-60); save(K_CHAT, chat); drawAll();
+      })
+      .catch(function () {
+        if (chat.conv !== id) return;
+        convs = convs.filter(function (c) { return c.id !== id; }); save(K_CONVS, convs);
+        chat = { conv: "", msgs: [] }; save(K_CHAT, chat); drawAll(); drawConvs();
+        $msgs.insertBefore(el("p", "err", "Không mở được cuộc trò chuyện này."), $msgs.firstChild);
+      });
+  }
+  function delConv(c) {
+    if (!window.confirm("Xoá cuộc trò chuyện “" + (c.name || "") + "”?")) return;
+    api("conversations/" + encodeURIComponent(c.id), { method: "DELETE" }).then(function (r) {
+      if (!r.ok && r.status !== 404) throw new Error(r.status);
+      convs = convs.filter(function (x) { return x.id !== c.id; }); save(K_CONVS, convs);
+      if (c.id === chat.conv) newChat(); else drawConvs();
+    }).catch(function () { window.alert("Chưa xoá được, bạn thử lại nhé."); });
+  }
 
   setBusy(false);
   drawAll();
+  drawConvs();
   if (!BOT) { $msgs.innerHTML = '<p class="err">Không tìm thấy trợ lý này.</p>'; return; }
+  refreshConvs();
   // Lời chào: vẽ ngay từ bản đã lưu, rồi lấy bản mới (lời chào sửa trên Dify sẽ hiện từ lần mở sau, hoặc ngay nếu chưa có bản lưu)
   api("parameters").then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (p) {
     var changed = !params || params.opening_statement !== p.opening_statement || JSON.stringify(params.suggested_questions) !== JSON.stringify(p.suggested_questions);
