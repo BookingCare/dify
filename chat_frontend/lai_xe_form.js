@@ -1,11 +1,14 @@
 /* Khung chọn tiêu chí của bot lái xe (thiết kế "Phương án A — mỗi tiêu chí một hàng chip").
- * Chỉ chạy trên trang lái xe. Form gốc của Dify bị ẩn; bấm "Tìm gói" thì soạn tin dạng
+ * Chạy trên trang lái xe; trên trang gói khám chỉ phần nút "Xem số điện thoại". Form gốc của Dify bị ẩn; bấm "Tìm gói" thì soạn tin dạng
  * "Khu vực: Hà Nội" (mỗi ý một dòng, như form Dify vẫn gửi) rồi gửi qua ô chat.
  * Nạp vào an_avatar.conf bằng build_lai_xe_form.py — không dùng ký tự $ ' \ trong file này.
  */
 (function () {
   var P = location.pathname;
-  if (P.indexOf("2SRQSFcWYtvqzkT8") === -1 && P.indexOf("sHb1Wm4ZenewL7Tn") === -1) return;
+  // Trang lái xe: khung chọn + nút số điện thoại. Trang gói khám: chỉ nút số điện thoại (nhánh khám lái xe).
+  var LAI_XE = P.indexOf("2SRQSFcWYtvqzkT8") !== -1 || P.indexOf("sHb1Wm4ZenewL7Tn") !== -1;
+  var GOI_KHAM = P.indexOf("88bzHBhVwM7eR49V") !== -1;
+  if (!LAI_XE && !GOI_KHAM) return;
 
   var SP = " "; // dấu cách thường (U+FFA0 chỉ cần cho form gốc của Dify; iOS hiện nó thành rỗng)
   var R = ["Hà Nội", "TP.HCM"];
@@ -278,9 +281,10 @@
   document.addEventListener("click", sdtClick, true);
   document.addEventListener("auxclick", sdtClick, true);
   function tick() {
+    prepAllSdt();
+    if (!LAI_XE) return;
     addStyle();
     hideIcons();
-    prepAllSdt();
     var forms = document.querySelectorAll("form");
     for (var f = 0; f < forms.length; f++) {
       var form = forms[f];

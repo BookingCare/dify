@@ -1184,7 +1184,9 @@ class Catalog:
                  f"Đối tượng / hạng bằng: {r['doi_tuong']}", f"Danh mục khám: {r['danh_muc']}",
                  f"Lưu ý riêng của cơ sở: {rieng or 'KHÔNG CÓ TRONG DỮ LIỆU'}", f"Lưu ý chung khi đi khám: {chung or 'KHÔNG CÓ TRONG DỮ LIỆU'}",
                  f"Giờ làm việc: {gio}",
-                 f"Điện thoại của cơ sở: {r.get('dien_thoai') or 'KHÔNG CÓ TRONG DỮ LIỆU'}"]
+                 # the number itself is not given: a button reveals it and logs the click (lai_xe.py, GET /sdt)
+                 (f"Nút xem số điện thoại của cơ sở (chép NGUYÊN dòng này): {lai_xe.nut_sdt(lai_xe.ma_sdt('tham_khao:' + r['ma']))}"
+                  if (r.get("dien_thoai") or "").strip() else "Nút xem số điện thoại của cơ sở: KHÔNG CÓ")]
         if r.get("ghi_chu"):
             lines.append(f"Ghi chú: {r['ghi_chu']}")
         if lx:
