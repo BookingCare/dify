@@ -120,11 +120,13 @@ button{font-family:inherit}
 <script>
 (function () {
   "use strict";
-  var LAI_XE = "Tư vấn khám sức khỏe lái xe BookingCare";
+  // Lời chào và câu gợi ý chép từ Dify, để lần đầu vào trang hiện ngay; trang vẫn lấy bản mới từ /api/parameters
+  // và vẽ lại nếu Dify đã đổi (sửa lời chào trên Dify thì nên chép lại vào đây)
+  var LAI_XE = { title: "Tư vấn khám sức khỏe lái xe BookingCare", params: {"opening_statement": "Xin chào! Mình là trợ lý tư vấn khám sức khỏe lái xe của BookingCare. Chọn nhanh các tiêu chí bên dưới rồi bấm **Tìm gói**, hoặc hỏi mình về giấy tờ, quy định khám.\n\n<form data-format=\"text\">\n<label for=\"Khuﾠvực\">Khu vực (bắt buộc)</label>\n<input type=\"select\" name=\"Khuﾠvực\" data-options='[\"Hà Nội\", \"TP.HCM\", \"Tỉnh khác\"]' />\n<label for=\"Nơiﾠở\">Quận / phường bạn ở, hoặc tên tỉnh nếu chọn Tỉnh khác (không bắt buộc)</label>\n<input type=\"text\" name=\"Nơiﾠở\" placeholder=\"Ví dụ: Cầu Giấy\" />\n<label for=\"Hạngﾠbằng\">Hạng bằng (không bắt buộc)</label>\n<input type=\"select\" name=\"Hạngﾠbằng\" data-options='[\"Xe máy\", \"Ô tô cá nhân\", \"Hành nghề (xe tải, xe khách)\"]' />\n<label for=\"Nhuﾠcầu\">Hoặc nhập nhu cầu</label>\n<input type=\"text\" name=\"Nhuﾠcầu\" placeholder=\"Ví dụ: đổi bằng B2\" />\n<label for=\"Khoảngﾠgiá\">Khoảng giá (không bắt buộc)</label>\n<input type=\"select\" name=\"Khoảngﾠgiá\" data-options='[\"Dưới 500.000đ\", \"500.000đ – 1 triệu\", \"Trên 1 triệu\"]' />\n<label for=\"Giá\">Hoặc nhập giá</label>\n<input type=\"text\" name=\"Giá\" placeholder=\"Ví dụ: dưới 300k\" />\n<button data-size=\"small\" data-variant=\"primary\">Tìm gói</button>\n</form>", "suggested_questions": []} };
   var BOTS = {
     "2SRQSFcWYtvqzkT8": LAI_XE,
     "sHb1Wm4ZenewL7Tn": LAI_XE,
-    "88bzHBhVwM7eR49V": "Tư vấn gói khám BookingCare"
+    "88bzHBhVwM7eR49V": { title: "Tư vấn gói khám BookingCare", params: {"opening_statement": "Xin chào! Mình có thể giúp bạn tìm gói khám sức khỏe phù hợp tại BookingCare. Bạn quan tâm gói nào?", "suggested_questions": ["Khám sức khỏe lái xe", "Khám lấy giấy đi làm, visa,...", "Khám tổng quát", "Khám sức khỏe doanh nghiệp"]} }
   };
   var CODE = location.pathname.split("/").filter(Boolean).pop() || "";
   // Trạng thái hiện trong lúc chờ chữ đầu tiên, theo tên bước của chatflow đang chạy
@@ -138,7 +140,8 @@ button{font-family:inherit}
   var ICON_SEND = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.4 20.4 21 12 3.4 3.6 3.39 10l12.6 2-12.6 2z"/></svg>';
   var ICON_STOP = '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>';
 
-  var title = BOTS[CODE] || "Tư vấn BookingCare";
+  var BOT = BOTS[CODE];
+  var title = BOT ? BOT.title : "Tư vấn BookingCare";
   document.title = title;
   document.getElementById("title").textContent = title;
 
@@ -149,7 +152,7 @@ button{font-family:inherit}
   function load(k) { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } }
   function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
 
-  var params = load(K_PARAMS);                       // lời chào, câu gợi ý (lấy lại mỗi lần mở trang)
+  var params = load(K_PARAMS) || (BOT && BOT.params) || null;  // lời chào, câu gợi ý (lấy lại mỗi lần mở trang)
   var chat = load(K_CHAT) || { conv: "", msgs: [] };  // hội thoại đang dở, giữ khi tải lại trang
   var busy = null;                                    // {ctrl, task, bot} khi đang trả lời
 
@@ -605,7 +608,7 @@ button{font-family:inherit}
 
   setBusy(false);
   drawAll();
-  if (!BOTS[CODE]) { $msgs.innerHTML = '<p class="err">Không tìm thấy trợ lý này.</p>'; return; }
+  if (!BOT) { $msgs.innerHTML = '<p class="err">Không tìm thấy trợ lý này.</p>'; return; }
   // Lời chào: vẽ ngay từ bản đã lưu, rồi lấy bản mới (lời chào sửa trên Dify sẽ hiện từ lần mở sau, hoặc ngay nếu chưa có bản lưu)
   api("parameters").then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (p) {
     var changed = !params || params.opening_statement !== p.opening_statement || JSON.stringify(params.suggested_questions) !== JSON.stringify(p.suggested_questions);
