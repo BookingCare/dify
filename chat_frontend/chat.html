@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Tư vấn BookingCare</title>
+<link rel="icon" type="image/svg+xml" href="/logo_bookingcare.svg">
+<!--
+  Trang chat của các bot BookingCare trên Dify Cloud (gói khám, lái xe), thay giao diện chat của Dify.
+  nginx phục vụ trang này ở /chat/<mã app>; trang gọi webapp API của Dify (/api/passport, /api/parameters,
+  /api/chat-messages) qua proxy udify.app sẵn có của chính site, nên không cần khóa API nào.
+  Không framework, không bước build: sửa file này là xong.
+-->
+<style>
+:root{--brand:#00968c;--brand-d:#007a72;--blue:#085AFC;--blue-d:#0648CA;--tx:#101828;--tx2:#344054;--mut:#667085;--bd:#EAECF0;--bg:#F9FAFB;--bot:#FFFFFF;--me:#E6F4F3;color-scheme:light}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:var(--tx);background:var(--bg);display:flex;flex-direction:column;height:100dvh;-webkit-text-size-adjust:100%}
+button{font-family:inherit}
+.top{flex:none;display:flex;align-items:center;gap:10px;padding:10px 16px;background:#fff;border-bottom:1px solid var(--bd);padding-top:max(10px,env(safe-area-inset-top))}
+.top img{width:32px;height:32px;border-radius:8px;background:#F0F9FF;padding:4px}
+.top h1{flex:1;margin:0;font-size:16px;font-weight:600;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.new{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;border:1px solid #D0D5DD;border-radius:10px;background:#fff;color:var(--tx2);font-size:14px;cursor:pointer}
+.new:hover{border-color:var(--brand);color:var(--brand)}
+#log{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.wrap{max-width:780px;margin:0 auto;padding:16px 16px 8px}
+.msg{display:flex;margin:0 0 14px}
+.msg.me{justify-content:flex-end}
+.bub{max-width:100%;min-width:0;padding:10px 14px;border-radius:16px;overflow-wrap:anywhere}
+.me .bub{max-width:85%;background:var(--me);border-bottom-right-radius:4px;white-space:pre-wrap}
+.bot .bub{background:var(--bot);border:1px solid var(--bd);border-bottom-left-radius:4px;width:100%}
+.bub p{margin:0 0 8px}.bub p:last-child{margin-bottom:0}
+.bub ul,.bub ol{margin:4px 0 8px;padding-left:22px}.bub li{margin:3px 0}.bub li>ul,.bub li>ol{margin:3px 0}
+.bub h3{font-size:16px;margin:10px 0 6px}.bub h4{font-size:15px;margin:8px 0 4px}
+.bub hr{border:0;border-top:1px solid var(--bd);margin:10px 0}
+.bub a{color:var(--blue)}
+.bub code{background:#F2F4F7;border-radius:4px;padding:0 4px;font-size:.92em}
+.tbl{overflow-x:auto;margin:6px 0 10px}.bub table{border-collapse:collapse;font-size:14px}
+.bub th,.bub td{border:1px solid var(--bd);padding:6px 8px;text-align:left;vertical-align:top}.bub th{background:var(--bg)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;margin:6px 6px 2px 0;padding:6px 14px;border-radius:10px;font-size:14px;font-weight:600;line-height:1.3;text-decoration:none;cursor:pointer;border:1px solid transparent}
+.bub a.btn.primary,.bub button.btn.primary{background:var(--blue);color:#fff}
+.bub a.btn.primary:hover{background:var(--blue-d)}
+.bub a.btn.secondary,.bub button.btn.secondary{background:#fff;color:var(--tx2);border-color:#D0D5DD}
+.bub a.btn.secondary:hover,.bub button.btn.secondary:hover{border-color:var(--blue);color:var(--blue)}
+.sugs{display:flex;flex-wrap:wrap;gap:8px;margin:-4px 0 14px}
+.sug{padding:7px 14px;border:1px solid #D0D5DD;border-radius:999px;background:#fff;color:var(--tx2);font-size:14px;cursor:pointer}
+.sug:hover{border-color:var(--brand);color:var(--brand)}
+.wait{display:flex;align-items:center;gap:10px;color:var(--mut);font-size:14px}
+.dots{display:inline-flex;gap:4px}.dots i{width:6px;height:6px;border-radius:50%;background:#98A2B3;animation:b 1.2s infinite ease-in-out}
+.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+@keyframes b{0%,80%,100%{opacity:.3;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}
+.err{color:#B42318}
+.retry{margin-left:6px}
+.foot{flex:none;background:linear-gradient(to bottom,rgba(249,250,251,0),var(--bg) 14px);padding:6px 16px max(8px,env(safe-area-inset-bottom))}
+.box{max-width:780px;margin:0 auto;display:flex;align-items:flex-end;gap:8px;background:#fff;border:1px solid #D0D5DD;border-radius:16px;padding:8px 8px 8px 14px;box-shadow:0 1px 2px rgba(16,24,40,.05)}
+.box:focus-within{border-color:var(--brand)}
+#q{flex:1;border:0;outline:0;resize:none;font:inherit;font-size:16px;line-height:1.5;max-height:160px;padding:4px 0;background:transparent;color:var(--tx)}
+#send{flex:none;width:38px;height:38px;border:0;border-radius:10px;background:var(--brand);color:#fff;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+#send:hover:not(:disabled){background:var(--brand-d)}#send:disabled{background:#00968c66;cursor:default}
+.note{max-width:780px;margin:6px auto 0;text-align:center;font-size:12px;color:var(--mut)}.note a{color:inherit}
+/* Khung chọn tiêu chí của bot lái xe (mỗi tiêu chí một hàng chip) */
+.bcf{background:var(--bg);border:1px solid var(--bd);border-radius:14px;padding:6px 18px 14px;margin:12px 0 4px}
+.bcf-row{display:grid;grid-template-columns:116px minmax(0,1fr);align-items:start;column-gap:12px;padding:12px 0}
+.bcf-row+.bcf-row{border-top:1px solid var(--bd)}
+.bcf-lb{font-size:13px;font-weight:600;color:var(--tx2);line-height:36px}.bcf-req{color:#F04438}
+.bcf-col{display:flex;flex-direction:column;gap:8px;min-width:0}
+.bcf-chips{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.bcf-chip{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border-radius:999px;font-size:14px;white-space:nowrap;cursor:pointer;border:1px solid #D0D5DD;background:transparent;color:var(--tx2);transition:all .15s}
+.bcf-chip:hover{border-color:#4D8DFF}
+.bcf-chip.on{background:#EAF1FF;border-color:#4D8DFF;color:#0646C6;font-weight:600}
+.bcf-chip.dash{border-style:dashed;border-color:#B0B7C3;color:var(--mut)}
+.bcf-chip.dash.on{border-style:solid;border-color:#4D8DFF;background:#EAF1FF;color:#0646C6}
+.bcf-in{height:38px;padding:0 14px;border-radius:10px;border:1px solid #4D8DFF;outline:0;background:#F5F8FF;color:var(--tx);font-size:16px;font-family:inherit;width:100%}
+.bcf-in.err{border-color:#F04438;background:transparent}
+.bcf-err{display:none;font-size:13px;color:#D92D20}.bcf-err.on{display:block}
+.bcf-foot{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding-top:14px;border-top:1px solid var(--bd)}
+.bcf-sumrow{display:contents}
+.bcf-sum{flex:1 1 240px;font-size:13px;color:var(--mut)}.bcf-sum b{color:var(--tx);font-weight:500}
+.bcf-clear{white-space:nowrap;height:40px;padding:0 12px;border:0;background:transparent;color:var(--mut);font-size:14px;cursor:pointer}
+.bcf-go{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 22px;border:0;border-radius:10px;background:var(--blue);color:#fff;font-size:14px;font-weight:600;cursor:pointer}
+.bcf-go:hover{background:var(--blue-d)}
+.bcf.sent{opacity:.7}.bcf.sent .bcf-chip,.bcf.sent .bcf-go,.bcf.sent .bcf-clear{cursor:default;pointer-events:none}
+.bcf-m{display:none}
+/* Form chung (data-format="text") của Dify, khi câu trả lời có form khác khung lái xe */
+.gf{display:flex;flex-direction:column;gap:6px;margin:10px 0 4px}
+.gf label{font-size:13px;font-weight:600;color:var(--tx2)}
+.gf input,.gf select,.gf textarea{height:38px;padding:0 12px;border:1px solid #D0D5DD;border-radius:10px;font:inherit;font-size:16px;background:#fff}
+.gf textarea{height:auto;min-height:70px;padding:8px 12px}
+.gf .btn{align-self:flex-start}
+@media (max-width:640px){
+  .wrap{padding:12px 12px 6px}.foot{padding-left:10px;padding-right:10px}
+  .bcf{padding:4px 14px 14px}.bcf-row{display:flex;flex-direction:column;gap:8px}
+  .bcf-lb{font-size:12px;line-height:1.4;text-transform:uppercase;letter-spacing:.04em}
+  .bcf-chip{height:40px;padding:0 12px}.bcf-in{height:40px;padding:0 12px}
+  .bcf-foot{flex-direction:column;align-items:stretch;gap:10px;padding-top:12px}
+  .bcf-sumrow{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .bcf-sum{flex:1 1 auto;color:var(--tx)}.bcf-clear{height:32px;padding:0 4px;font-size:13px}.bcf-go{height:44px;font-size:15px}
+  .bcf-m{display:inline}.bcf-d{display:none}
+  .new span{display:none}.new{width:34px;padding:0;justify-content:center}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <img src="/logo_bookingcare.svg" alt="BookingCare">
+  <h1 id="title">Tư vấn BookingCare</h1>
+  <button class="new" id="new" type="button" title="Cuộc trò chuyện mới" aria-label="Cuộc trò chuyện mới">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Cuộc trò chuyện mới</span>
+  </button>
+</header>
+<main id="log" aria-live="polite"><div class="wrap" id="msgs"></div></main>
+<footer class="foot">
+  <form class="box" id="composer" autocomplete="off">
+    <textarea id="q" rows="1" placeholder="Nhập câu hỏi của bạn…" aria-label="Câu hỏi"></textarea>
+    <button id="send" type="submit" aria-label="Gửi"></button>
+  </form>
+  <p class="note">Không nên tự ý áp dụng kiến thức y khoa, cần tham khảo ý kiến của bác sĩ. <a href="https://bookingcare.vn/thong-tin/quyen-rieng-tu-cho-tinh-nang-tro-ly-ai-tren-bookingcare-p96" rel="noreferrer" target="_blank">Quyền riêng tư</a></p>
+</footer>
+<script>
+(function () {
+  "use strict";
+  var LAI_XE = "Tư vấn khám sức khỏe lái xe BookingCare";
+  var BOTS = {
+    "2SRQSFcWYtvqzkT8": LAI_XE,
+    "sHb1Wm4ZenewL7Tn": LAI_XE,
+    "88bzHBhVwM7eR49V": "Tư vấn gói khám BookingCare"
+  };
+  var CODE = location.pathname.split("/").filter(Boolean).pop() || "";
+  // Trạng thái hiện trong lúc chờ chữ đầu tiên, theo tên bước của chatflow đang chạy
+  var BUOC = {
+    "Hiểu nhu cầu": "Đang tìm hiểu nhu cầu của bạn…",
+    "Tra cứu nơi khám": "Đang tra cứu nơi khám…",
+    "Tra cứu theo mã": "Đang tra cứu gói khám…",
+    "Trả lời": "Đang soạn câu trả lời…",
+    "Trả lời khách": "Đang soạn câu trả lời…"
+  };
+  var ICON_SEND = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.4 20.4 21 12 3.4 3.6 3.39 10l12.6 2-12.6 2z"/></svg>';
+  var ICON_STOP = '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>';
+
+  var title = BOTS[CODE] || "Tư vấn BookingCare";
+  document.title = title;
+  document.getElementById("title").textContent = title;
+
+  var $log = document.getElementById("log"), $msgs = document.getElementById("msgs");
+  var $q = document.getElementById("q"), $send = document.getElementById("send");
+  var K_PASS = "bc-passport-" + CODE, K_PARAMS = "bc-params-" + CODE, K_CHAT = "bc-chat-" + CODE;
+
+  function load(k) { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } }
+  function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+
+  var params = load(K_PARAMS);                       // lời chào, câu gợi ý (lấy lại mỗi lần mở trang)
+  var chat = load(K_CHAT) || { conv: "", msgs: [] };  // hội thoại đang dở, giữ khi tải lại trang
+  var busy = null;                                    // {ctrl, task, bot} khi đang trả lời
+
+  // ---------- Webapp API của Dify (qua proxy của chính site) ----------
+  var passport = localStorage.getItem(K_PASS) || "";
+  function getPassport(force) {
+    if (passport && !force) return Promise.resolve(passport);
+    return fetch("/api/passport", { headers: { "X-App-Code": CODE } })
+      .then(function (r) { if (!r.ok) throw new Error("passport " + r.status); return r.json(); })
+      .then(function (d) { passport = d.access_token; localStorage.setItem(K_PASS, passport); return passport; });
+  }
+  function api(path, opt, retried) {
+    opt = opt || {};
+    return getPassport().then(function (tok) {
+      var h = { "X-App-Code": CODE, "X-App-Passport": tok };
+      if (opt.body) h["Content-Type"] = "application/json";
+      return fetch("/api/" + path, { method: opt.body ? "POST" : "GET", headers: h, body: opt.body ? JSON.stringify(opt.body) : undefined, signal: opt.signal });
+    }).then(function (r) {
+      if (r.status === 401 && !retried) {          // passport hết hạn: lấy cái mới (là người dùng mới với Dify)
+        return getPassport(true).then(function () {
+          if (opt.body && opt.body.conversation_id) { opt.body.conversation_id = ""; chat.conv = ""; }
+          return api(path, opt, true);
+        });
+      }
+      return r;
+    });
+  }
+
+  // ---------- Markdown (đúng những gì hai bot viết) + nút, form của Dify ----------
+  function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+  function unesc(s) { return String(s).replace(/&quot;/g, '"').replace(/&#x27;|&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&"); }
+  function attrs(s) {
+    var o = {}, re = /([\w-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g, m;
+    while ((m = re.exec(s))) o[m[1].toLowerCase()] = unesc(m[2] != null ? m[2] : m[3]);
+    return o;
+  }
+  function safeUrl(u) { return /^(https?:|tel:|mailto:)/i.test(u) ? u : ""; }
+
+  function inline(s, ph) {
+    s = esc(s);
+    s = s.replace(/`([^`]+)`/g, function (_, c) { return ph("<code>" + c + "</code>"); });
+    s = s.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, function (all, t, u) {
+      u = safeUrl(unesc(u));
+      return u ? ph('<a href="' + esc(u) + '" target="_blank" rel="noopener">') + t + ph("</a>") : all;
+    });
+    s = s.replace(/(^|[\s(])(https?:\/\/[^\s<)]+[^\s<).,;:!?])/g, function (_, pre, u) {
+      return pre + ph('<a href="' + u + '" target="_blank" rel="noopener">' + u + "</a>");
+    });
+    s = s.replace(/\*\*([^*]+?)\*\*/g, "<strong>$1</strong>").replace(/__([^_]+?)__/g, "<strong>$1</strong>");
+    s = s.replace(/(^|[^*\w])\*(?!\s)([^*]+?)\*(?!\w)/g, "$1<em>$2</em>");
+    return s;
+  }
+
+  // text → {html, widgets}; nút / form được thay bằng <span data-w="i">, dựng thành phần tử sau
+  function render(text, streaming) {
+    text = String(text || "").replace(/<think>[\s\S]*?(<\/think>|$)/g, "").replace(/\r/g, "");
+    if (streaming) {                                   // đang chảy về: chưa vẽ thẻ chưa đóng
+      var f = text.lastIndexOf("<form");
+      if (f !== -1 && text.indexOf("</form>", f) === -1) text = text.slice(0, f);
+      var b = text.lastIndexOf("<button");
+      if (b !== -1 && text.indexOf("</button>", b) === -1) text = text.slice(0, b);
+      text = text.replace(/<[a-z\/][^>]*$/i, "");
+    }
+    var widgets = [], raws = [];
+    function ph(html) { raws.push(html); return "" + (raws.length - 1) + ""; }
+    function wid(w) { widgets.push(w); return "" + (widgets.length - 1) + ""; }
+    text = text.replace(/<form([^>]*)>([\s\S]*?)<\/form>/g, function (_, a, body) { return "\n" + wid({ form: body, attrs: attrs(a) }) + "\n"; });
+    text = text.replace(/<button([^>]*)>([\s\S]*?)<\/button>/g, function (_, a, label) { return wid({ button: unesc(label.replace(/<[^>]+>/g, "").trim()), attrs: attrs(a) }); });
+
+    var out = [], para = [], lists = [], lines = text.split("\n");
+    function flushPara() { if (para.length) { out.push("<p>" + para.join("<br>") + "</p>"); para = []; } }
+    function closeLists(depth) {
+      while (lists.length > depth) { var l = lists.pop(); out.push("</li></" + l.tag + ">"); }
+    }
+    for (var i = 0; i < lines.length; i++) {
+      var line = lines[i], m;
+      if (!line.trim()) { flushPara(); closeLists(0); continue; }
+      if (/^\s*\d+\s*$/.test(line) && line.indexOf("") !== -1 && widgets[+line.match(/\d+/)[0]].form) {
+        flushPara(); closeLists(0); out.push(line.trim()); continue;
+      }
+      if ((m = line.match(/^\s*(#{1,6})\s+(.*)$/))) { flushPara(); closeLists(0); var lv = m[1].length <= 2 ? 3 : 4; out.push("<h" + lv + ">" + inline(m[2], ph) + "</h" + lv + ">"); continue; }
+      if (/^\s*([-*_])(\s*\1){2,}\s*$/.test(line)) { flushPara(); closeLists(0); out.push("<hr>"); continue; }
+      if (/^\s*\|.*\|\s*$/.test(line) && /^\s*\|?[\s:|-]+\|?\s*$/.test(lines[i + 1] || "") && (lines[i + 1] || "").indexOf("-") !== -1) {
+        flushPara(); closeLists(0);
+        var cells = function (l) { return l.trim().replace(/^\||\|$/g, "").split("|"); };
+        var t = "<div class=\"tbl\"><table><thead><tr>" + cells(line).map(function (c) { return "<th>" + inline(c.trim(), ph) + "</th>"; }).join("") + "</tr></thead><tbody>";
+        i += 2;
+        for (; i < lines.length && /^\s*\|.*\|\s*$/.test(lines[i]); i++) t += "<tr>" + cells(lines[i]).map(function (c) { return "<td>" + inline(c.trim(), ph) + "</td>"; }).join("") + "</tr>";
+        i--; out.push(t + "</tbody></table></div>"); continue;
+      }
+      if ((m = line.match(/^(\s*)([-*+]|\d+[.)])\s+(.*)$/))) {
+        flushPara();
+        var ind = m[1].replace(/\t/g, "    ").length, tag = /\d/.test(m[2]) ? "ol" : "ul";
+        while (lists.length && ind < lists[lists.length - 1].ind) closeLists(lists.length - 1);
+        var top = lists[lists.length - 1];
+        if (!top || ind > top.ind) {
+          lists.push({ ind: ind, tag: tag });
+          out.push("<" + tag + (tag === "ol" && parseInt(m[2], 10) > 1 ? ' start="' + parseInt(m[2], 10) + '"' : "") + "><li>");
+        } else if (top.tag !== tag) { closeLists(lists.length - 1); lists.push({ ind: ind, tag: tag }); out.push("<" + tag + "><li>"); }
+        else out.push("</li><li>");
+        out.push(inline(m[3], ph));
+        continue;
+      }
+      if (lists.length) { out.push("<br>" + inline(line.trim(), ph)); continue; }  // dòng nối tiếp của mục danh sách
+      para.push(inline(line.trim(), ph));
+    }
+    flushPara(); closeLists(0);
+    var html = out.join("").replace(/(\d+)/g, function (_, n) { return raws[+n]; })
+      .replace(/(\d+)/g, function (_, n) { return '<span data-w="' + n + '"></span>'; });
+    return { html: html, widgets: widgets };
+  }
+
+  function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
+
+  function buildButton(w) {
+    var a = w.attrs, variant = a["data-variant"] === "primary" ? "primary" : "secondary";
+    var link = safeUrl(a["data-link"] || "");
+    if (link) {
+      var x = el("a", "btn " + variant);
+      x.textContent = w.button;
+      if (/\/sdt\?ma=/.test(link)) { x.href = "#"; x.setAttribute("role", "button"); x.dataset.sdt = link; }
+      else { x.href = link; x.target = "_blank"; x.rel = "noopener"; }
+      return x;
+    }
+    if (a["data-message"]) {
+      var b = el("button", "btn " + variant); b.type = "button"; b.textContent = w.button;
+      b.addEventListener("click", function () { if (!busy) send(a["data-message"]); });
+      return b;
+    }
+    return document.createTextNode("");
+  }
+
+  // ---------- Khung chọn tiêu chí của bot lái xe (thay form của Dify trong lời chào và câu trả lời) ----------
+  var R = ["Hà Nội", "TP.HCM"], L = ["Xe máy", "Ô tô cá nhân", "Hành nghề (xe tải, xe khách)"];
+  var G = ["Dưới 500.000đ", "500.000đ – 1 triệu", "Trên 1 triệu"], GM = ["Dưới 500k", "500k – 1 triệu", "Trên 1 triệu"];
+  var MQ = window.matchMedia("(max-width:640px)");
+  var ICON_CHECK = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>';
+  var ICON_PLUS = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
+  var ICON_SEARCH = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>';
+
+  function laiXeCard(active) {
+    var s = { r: 0, l: 1, g: -1, rc: false, lc: false, gc: false, sent: !active };
+    var card = el("section", "bcf" + (active ? "" : " sent"));
+    card.setAttribute("aria-label", "Tiêu chí tìm gói khám");
+    function row(label, req) {
+      var r = el("div", "bcf-row"), col = el("div", "bcf-col"), chips = el("div", "bcf-chips");
+      r.appendChild(el("span", "bcf-lb", label + (req ? ' <span class="bcf-req">*</span>' : "")));
+      col.appendChild(chips); r.appendChild(col); card.appendChild(r);
+      return { col: col, chips: chips };
+    }
+    function input(col, ph, label) {
+      var i = el("input", "bcf-in"); i.type = "text"; i.placeholder = ph; i.setAttribute("aria-label", label);
+      i.style.display = "none"; i.disabled = !active;
+      i.addEventListener("input", paintAll);
+      i.addEventListener("keydown", function (e) { if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); go(); } });
+      col.appendChild(i); return i;
+    }
+    function chipList(box, arr, key, extraBtn, mobArr, extraMob) {
+      var out = arr.map(function (label, idx) {
+        var b = el("button", "bcf-chip"); b.type = "button";
+        b._label = mobArr ? '<span class="bcf-d">' + label + '</span><span class="bcf-m">' + mobArr[idx] + "</span>" : label;
+        b.addEventListener("click", function () {
+          if (s.sent) return;
+          if (key === "r") { s.r = idx; s.rc = false; }
+          else { s[key] = s[key] === idx ? -1 : idx; if (key === "l") s.lc = false; if (key === "g") s.gc = false; }
+          paintAll();
+        });
+        box.chips.appendChild(b); return b;
+      });
+      var d = el("button", "bcf-chip dash", ICON_PLUS + (extraMob ? '<span class="bcf-d">' + extraBtn + '</span><span class="bcf-m">' + extraMob + "</span>" : extraBtn));
+      d.type = "button"; box.chips.appendChild(d);
+      return { chips: out, extra: d };
+    }
+    var rowR = row("Khu vực", true), cR = chipList(rowR, R, "r", "Khu vực khác");
+    var inR = input(rowR.col, "Khu vực bạn muốn tìm kiếm", "Quận, phường hoặc tên tỉnh");
+    var errR = el("div", "bcf-err", "Nhập khu vực bạn muốn tìm"); errR.setAttribute("role", "alert"); rowR.col.appendChild(errR);
+    function showErrR(on) { inR.classList.toggle("err", on); errR.classList.toggle("on", on); }
+    inR.addEventListener("input", function () { if (inR.value.trim()) showErrR(false); });
+    var rowL = row("Hạng bằng", false), cL = chipList(rowL, L, "l", "Nhu cầu khác", null, "Khác");
+    var inL = input(rowL.col, "Ví dụ: đổi bằng B2", "Nhu cầu khác");
+    var rowG = row("Khoảng giá", false), cG = chipList(rowG, G, "g", "Nhập giá", GM);
+    var inG = input(rowG.col, "Ví dụ: dưới 300.000đ", "Giá tự nhập");
+    cR.extra.addEventListener("click", function () { if (s.sent) return; if (s.rc) { s.rc = false; s.r = 0; } else { s.rc = true; s.r = -1; } paintAll(); if (s.rc) inR.focus(); });
+    cL.extra.addEventListener("click", function () { if (s.sent) return; s.lc = !s.lc; s.l = -1; paintAll(); if (s.lc) inL.focus(); });
+    cG.extra.addEventListener("click", function () { if (s.sent) return; s.gc = !s.gc; s.g = -1; paintAll(); if (s.gc) inG.focus(); });
+    var foot = el("div", "bcf-foot"), sumRow = el("div", "bcf-sumrow"), sum = el("span", "bcf-sum"), clear = el("button", "bcf-clear", "Xoá chọn");
+    clear.type = "button"; sumRow.appendChild(sum); sumRow.appendChild(clear);
+    var goBtn = el("button", "bcf-go", ICON_SEARCH + "Tìm gói"); goBtn.type = "button";
+    foot.appendChild(sumRow); foot.appendChild(goBtn); card.appendChild(foot);
+    clear.addEventListener("click", function () {
+      if (s.sent) return;
+      if (s.rc) s.r = 0;
+      s.l = -1; s.g = -1; s.rc = false; s.lc = false; s.gc = false; inR.value = inL.value = inG.value = ""; paintAll();
+    });
+    goBtn.addEventListener("click", go);
+    function paint(list, sel, extraOn) {
+      list.chips.forEach(function (b, i) { var on = sel === i; b.className = "bcf-chip" + (on ? " on" : ""); b.innerHTML = (on ? ICON_CHECK : "") + b._label; });
+      list.extra.className = "bcf-chip dash" + (extraOn ? " on" : "");
+    }
+    function paintAll() {
+      paint(cR, s.r, s.rc); paint(cL, s.l, s.lc); paint(cG, s.g, s.gc);
+      inR.style.display = s.rc ? "" : "none"; if (!s.rc) showErrR(false);
+      inL.style.display = s.lc ? "" : "none"; inG.style.display = s.gc ? "" : "none";
+      var reg = s.rc ? (inR.value.trim() || "Khu vực khác") : R[s.r];
+      var lic = s.l >= 0 ? L[s.l] : (s.lc ? (inL.value.trim() || "Nhu cầu riêng") : "Mọi hạng bằng");
+      var pri = s.g >= 0 ? (MQ.matches ? GM : G)[s.g] : (s.gc ? (inG.value.trim() || "Giá tự nhập") : "Mọi mức giá");
+      sum.innerHTML = (MQ.matches ? "" : "Đang chọn: ") + "<b></b>";
+      sum.querySelector("b").textContent = [reg, lic, pri].join(" · ");
+    }
+    function go() {
+      if (s.sent || busy) return;
+      if (s.rc && !inR.value.trim()) { showErrR(true); inR.focus(); return; }
+      var lines = ["Khu vực: " + (s.rc ? inR.value.trim() : R[s.r])];   // cùng dạng tin form Dify vẫn gửi
+      if (s.l >= 0) lines.push("Hạng bằng: " + L[s.l]);
+      if (s.lc && inL.value.trim()) lines.push("Nhu cầu: " + inL.value.trim());
+      if (s.g >= 0) lines.push("Khoảng giá: " + G[s.g]);
+      if (s.gc && inG.value.trim()) lines.push("Giá: " + inG.value.trim());
+      s.sent = true; card.classList.add("sent"); [inR, inL, inG].forEach(function (i) { i.disabled = true; });
+      send(lines.join("\n"));
+    }
+    paintAll();
+    if (MQ.addEventListener) MQ.addEventListener("change", paintAll);
+    return card;
+  }
+
+  function genericForm(body, active) {                 // form data-format="text": gửi "tên: giá trị" mỗi dòng
+    var f = el("form", "gf"), fields = [];
+    var re = /<(label|input|textarea|button)([^>]*)>(?:([\s\S]*?)<\/\1>)?/g, m;
+    while ((m = re.exec(body))) {
+      var a = attrs(m[2]);
+      if (m[1] === "label") { f.appendChild(el("label")).textContent = unesc((m[3] || "").replace(/<[^>]+>/g, "")); continue; }
+      if (m[1] === "button") { var b = el("button", "btn primary"); b.type = "submit"; b.textContent = unesc((m[3] || "").replace(/<[^>]+>/g, "")) || "Gửi"; b.disabled = !active; f.appendChild(b); continue; }
+      var x;
+      if (a.type === "select") {
+        x = el("select"); var opts = []; try { opts = JSON.parse(a["data-options"] || "[]"); } catch (e) {}
+        opts.forEach(function (o) { var op = el("option"); op.value = op.textContent = o; x.appendChild(op); });
+      } else { x = el(m[1] === "textarea" ? "textarea" : "input"); if (x.tagName === "INPUT") x.type = "text"; x.placeholder = a.placeholder || ""; }
+      x.disabled = !active; fields.push({ name: (a.name || "").replace(/ﾠ/g, " "), x: x }); f.appendChild(x);
+    }
+    f.addEventListener("submit", function (e) {
+      e.preventDefault(); if (busy || !active) return;
+      var lines = fields.filter(function (p) { return p.x.value.trim(); }).map(function (p) { return p.name + ": " + p.x.value.trim(); });
+      if (lines.length) { active = false; send(lines.join("\n")); }
+    });
+    return f;
+  }
+
+  function fill(node, text, opt) {
+    var r = render(text, opt.streaming);
+    node.innerHTML = r.html;
+    var spots = node.querySelectorAll("span[data-w]");
+    for (var i = 0; i < spots.length; i++) {
+      var w = r.widgets[+spots[i].getAttribute("data-w")], x;
+      // form chỉ hiện ở tin cuối của trợ lý: lựa chọn đã gửi nằm trong tin của khách, form cũ không cần giữ
+      if (w.button != null) x = buildButton(w);
+      else if (!opt.active || opt.streaming) x = document.createTextNode("");
+      else if (/Hạng/.test(w.form) && /Tìm gói/.test(w.form)) x = laiXeCard(true);
+      else x = genericForm(w.form, true);
+      spots[i].parentNode.replaceChild(x, spots[i]);
+    }
+  }
+
+  // ---------- Nút "Xem số điện thoại": Catalog ghi lượt bấm rồi trả số, số hiện ngay trên nút ----------
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest && e.target.closest("a[data-sdt]");
+    if (!a) return;
+    if (a.dataset.st === "done") return;               // đã có số: để link tel: chạy
+    e.preventDefault();
+    if (a.dataset.st === "wait") return;
+    a.dataset.st = "wait";
+    fetch(a.dataset.sdt + "&json=1&trang=" + encodeURIComponent(location.origin + location.pathname))
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (d) {
+        var list = String(d.dien_thoai).split(/\s*[\/;]\s*/).filter(Boolean);
+        a.textContent = "📞 " + list.join(" / ");
+        var tel = (list[0] || "").replace(/[^0-9+]/g, "");
+        if (tel.length >= 6) a.href = "tel:" + tel;
+        a.dataset.st = "done";
+      })
+      .catch(function () { a.dataset.st = ""; a.textContent = "Chưa tải được số, bấm lại"; });
+  }, true);
+
+  // ---------- Vẽ hội thoại ----------
+  function nearBottom() { return $log.scrollHeight - $log.scrollTop - $log.clientHeight < 120; }
+  function toBottom() { $log.scrollTop = $log.scrollHeight; }
+
+  function addMsg(role, text, opt) {
+    var row = el("div", "msg " + role), bub = el("div", "bub");
+    row.appendChild(bub); $msgs.appendChild(row);
+    if (role === "me") bub.textContent = text; else fill(bub, text, opt || {});
+    return bub;
+  }
+
+  function lastBotIndex() { for (var i = chat.msgs.length - 1; i >= 0; i--) if (chat.msgs[i].role === "bot") return i; return -1; }
+
+  function drawAll() {
+    $msgs.innerHTML = "";
+    var opening = params && params.opening_statement;
+    if (opening) addMsg("bot", opening, { active: !chat.msgs.length });
+    if (params && !chat.msgs.length && (params.suggested_questions || []).length) {
+      var box = el("div", "sugs");
+      params.suggested_questions.forEach(function (q) {
+        var b = el("button", "sug"); b.type = "button"; b.textContent = q;
+        b.addEventListener("click", function () { send(q); }); box.appendChild(b);
+      });
+      $msgs.appendChild(box);
+    }
+    if (!params) addMsg("bot", "", {}).appendChild(waiting(""));
+    var lb = lastBotIndex();
+    chat.msgs.forEach(function (m, i) {
+      if (m.role === "me") addMsg("me", m.text);
+      else if (m.err) errorBubble(addMsg("bot", "", {}), m.text);
+      else addMsg("bot", m.text, { active: i === lb && i === chat.msgs.length - 1 });
+    });
+    toBottom();
+  }
+
+  function waiting(status) {
+    var w = el("div", "wait", '<span class="dots"><i></i><i></i><i></i></span><span class="st"></span>');
+    w.querySelector(".st").textContent = status || "";
+    return w;
+  }
+
+  function errorBubble(bub, text) {
+    bub.innerHTML = "";
+    bub.appendChild(el("span", "err")).textContent = text;
+    var b = el("button", "btn secondary retry", "Gửi lại"); b.type = "button";
+    b.addEventListener("click", function () {
+      if (busy) return;
+      var i = chat.msgs.length - 1;
+      while (i >= 0 && chat.msgs[i].role !== "me") i--;
+      if (i < 0) return;
+      var q = chat.msgs[i].text;
+      chat.msgs = chat.msgs.slice(0, i); save(K_CHAT, chat); drawAll(); send(q);
+    });
+    bub.appendChild(b);
+  }
+
+  function setBusy(on) {
+    $send.innerHTML = on ? ICON_STOP : ICON_SEND;
+    $send.setAttribute("aria-label", on ? "Dừng trả lời" : "Gửi");
+    $send.type = on ? "button" : "submit";
+    updateSend();
+  }
+  function updateSend() { $send.disabled = !busy && !$q.value.trim(); }
+
+  // ---------- Gửi và nhận câu trả lời (SSE) ----------
+  function send(text) {
+    text = String(text || "").trim();
+    if (!text || busy) return;
+    chat.msgs.push({ role: "me", text: text });
+    save(K_CHAT, chat);
+    drawAll();
+    var bub = addMsg("bot", "", {}), wait = waiting("Đang gửi…");
+    bub.appendChild(wait); toBottom();
+    var ctrl = window.AbortController ? new AbortController() : null;
+    busy = { ctrl: ctrl, task: "", answer: "" };
+    setBusy(true);
+    var answer = "", pending = false, failed = "";
+
+    function paint() {
+      pending = false;
+      var stick = nearBottom();
+      fill(bub, answer, { streaming: true });
+      if (stick) toBottom();
+    }
+    function onEvent(e) {
+      var ev = e.event;
+      if (e.conversation_id) chat.conv = e.conversation_id;
+      if (e.task_id) busy.task = e.task_id;
+      if (ev === "node_started" && !answer) {
+        var st = BUOC[e.data && e.data.title];
+        if (st) wait.querySelector(".st").textContent = st;
+      } else if (ev === "message" || ev === "agent_message") {
+        answer += e.answer || "";
+        busy.answer = answer;
+        if (answer.trim() && !pending) { pending = true; requestAnimationFrame(paint); }
+      } else if (ev === "message_replace") {
+        answer = e.answer || ""; busy.answer = answer;
+        if (!pending) { pending = true; requestAnimationFrame(paint); }
+      } else if (ev === "error") {
+        failed = e.message || "error";
+      } else if (ev === "workflow_finished" && e.data && e.data.status === "failed") {
+        failed = e.data.error || "failed";
+      }
+    }
+
+    api("chat-messages", {
+      body: { inputs: {}, query: text, response_mode: "streaming", conversation_id: chat.conv || "" },
+      signal: ctrl && ctrl.signal
+    }).then(function (r) {
+      if (r.status === 404 && chat.conv) {              // hội thoại cũ không còn trên Dify: mở hội thoại mới
+        chat.conv = "";
+        return api("chat-messages", { body: { inputs: {}, query: text, response_mode: "streaming", conversation_id: "" }, signal: ctrl && ctrl.signal });
+      }
+      return r;
+    }).then(function (r) {
+      if (!r.ok || !r.body) throw new Error("http " + r.status);
+      var reader = r.body.getReader(), dec = new TextDecoder(), buf = "";
+      function pump() {
+        return reader.read().then(function (x) {
+          if (x.done) return;
+          buf += dec.decode(x.value, { stream: true });
+          var parts = buf.split("\n\n");
+          buf = parts.pop();
+          parts.forEach(function (p) {
+            p.split("\n").forEach(function (line) {
+              if (line.indexOf("data:") !== 0) return;
+              try { onEvent(JSON.parse(line.slice(5))); } catch (err) {}
+            });
+          });
+          return pump();
+        });
+      }
+      return pump();
+    }).catch(function (err) {
+      if (!(err && err.name === "AbortError")) failed = failed || String(err);
+    }).then(function () {
+      var stopped = busy && busy.stopped;
+      busy = null; setBusy(false);
+      if (answer.trim() && (!failed || stopped)) chat.msgs.push({ role: "bot", text: answer });
+      else if (stopped) chat.msgs.push({ role: "bot", text: "*Đã dừng.*" });
+      else chat.msgs.push({ role: "bot", err: true, text: answer.trim() ? "Câu trả lời bị gián đoạn." : "Xin lỗi, chưa kết nối được với trợ lý. Bạn thử gửi lại nhé." });
+      if (failed && window.console) console.warn("chat:", failed);
+      chat.msgs = chat.msgs.slice(-60);
+      save(K_CHAT, chat);
+      drawAll();
+    });
+  }
+
+  function stop() {
+    if (!busy) return;
+    busy.stopped = true;
+    if (busy.task) api("chat-messages/" + busy.task + "/stop", { body: {} }).catch(function () {});
+    if (busy.ctrl) busy.ctrl.abort();
+  }
+
+  // ---------- Ô nhập ----------
+  function grow() { $q.style.height = "auto"; $q.style.height = Math.min($q.scrollHeight, 160) + "px"; }
+  $q.addEventListener("input", function () { grow(); updateSend(); });
+  $q.addEventListener("keydown", function (e) {
+    if (e.key === "Enter" && !e.shiftKey && !e.isComposing && e.keyCode !== 229 && !MQ.matches) {
+      e.preventDefault(); submit();
+    }
+  });
+  function submit() { if (busy) return; var t = $q.value; if (!t.trim()) return; $q.value = ""; grow(); updateSend(); send(t); }
+  document.getElementById("composer").addEventListener("submit", function (e) { e.preventDefault(); submit(); });
+  $send.addEventListener("click", function (e) { if (busy) { e.preventDefault(); stop(); } });
+  document.getElementById("new").addEventListener("click", function () {
+    if (busy) stop();
+    chat = { conv: "", msgs: [] }; save(K_CHAT, chat); drawAll(); $q.focus();
+  });
+
+  setBusy(false);
+  drawAll();
+  if (!BOTS[CODE]) { $msgs.innerHTML = '<p class="err">Không tìm thấy trợ lý này.</p>'; return; }
+  // Lời chào: vẽ ngay từ bản đã lưu, rồi lấy bản mới (lời chào sửa trên Dify sẽ hiện từ lần mở sau, hoặc ngay nếu chưa có bản lưu)
+  api("parameters").then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (p) {
+    var changed = !params || params.opening_statement !== p.opening_statement || JSON.stringify(params.suggested_questions) !== JSON.stringify(p.suggested_questions);
+    params = { opening_statement: p.opening_statement || "", suggested_questions: p.suggested_questions || [] };
+    save(K_PARAMS, params);
+    if (changed && !busy) drawAll();
+  }).catch(function () {
+    if (!params) { params = { opening_statement: "Xin chào! Bạn cần mình tư vấn gì?", suggested_questions: [] }; if (!busy) drawAll(); }
+  });
+})();
+</script>
+</body>
+</html>
