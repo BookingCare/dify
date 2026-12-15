@@ -509,6 +509,7 @@ button{font-family:inherit}
     return bub;
   }
 
+  function lastMsgId() { for (var i = chat.msgs.length - 1; i >= 0; i--) if (chat.msgs[i].id) return chat.msgs[i].id; return ""; }
   function lastBotIndex() { for (var i = chat.msgs.length - 1; i >= 0; i--) if (chat.msgs[i].role === "bot") return i; return -1; }
 
   function drawAll() {
@@ -566,6 +567,9 @@ button{font-family:inherit}
   function send(text) {
     text = String(text || "").trim();
     if (!text || busy) return;
+    // Dify nối các tin trong một hội thoại thành chuỗi theo parent_message_id: không gửi thì tin mới thành một nhánh mới,
+    // tách khỏi các lượt trước (nhật ký Dify hiện "2/2") và mô hình không còn nhớ các lượt trước.
+    var parent = chat.conv ? lastMsgId() : "";
     chat.msgs.push({ role: "me", text: text });
     save(K_CHAT, chat);
     drawAll();
@@ -574,7 +578,7 @@ button{font-family:inherit}
     var ctrl = window.AbortController ? new AbortController() : null;
     busy = { ctrl: ctrl, task: "", answer: "" };
     setBusy(true);
-    var answer = "", pending = false, failed = "";
+    var answer = "", pending = false, failed = "", msgId = "";
 
     function paint() {
       pending = false;
@@ -586,6 +590,7 @@ button{font-family:inherit}
       var ev = e.event;
       if (e.conversation_id) chat.conv = e.conversation_id;
       if (e.task_id) busy.task = e.task_id;
+      if (e.message_id) msgId = e.message_id;
       if (ev === "node_started" && !answer) {
         var st = BUOC[e.data && e.data.title];
         if (st) wait.querySelector(".st").textContent = st;
@@ -605,7 +610,7 @@ button{font-family:inherit}
 
     inputsReady.then(function () {
       return api("chat-messages", {
-        body: { inputs: INPUTS, query: text, response_mode: "streaming", conversation_id: chat.conv || "" },
+        body: { inputs: INPUTS, query: text, response_mode: "streaming", conversation_id: chat.conv || "", parent_message_id: parent || null },
         signal: ctrl && ctrl.signal
       });
     }).then(function (r) {
@@ -638,8 +643,8 @@ button{font-family:inherit}
     }).then(function () {
       var stopped = busy && busy.stopped;
       busy = null; setBusy(false);
-      if (answer.trim() && (!failed || stopped)) chat.msgs.push({ role: "bot", text: answer });
-      else if (stopped) chat.msgs.push({ role: "bot", text: "*Đã dừng.*" });
+      if (answer.trim() && (!failed || stopped)) chat.msgs.push({ role: "bot", text: answer, id: msgId });
+      else if (stopped) chat.msgs.push({ role: "bot", text: "*Đã dừng.*", id: msgId });
       else chat.msgs.push({ role: "bot", err: true, text: answer.trim() ? "Câu trả lời bị gián đoạn." : "Xin lỗi, chưa kết nối được với trợ lý. Bạn thử gửi lại nhé." });
       if (failed && window.console) console.warn("chat:", failed);
       chat.msgs = chat.msgs.slice(-60);
@@ -744,7 +749,7 @@ button{font-family:inherit}
         var msgs = [];
         (d.data || []).forEach(function (m) {
           if (m.query) msgs.push({ role: "me", text: m.query });
-          if (m.answer) msgs.push({ role: "bot", text: m.answer });
+          if (m.answer) msgs.push({ role: "bot", text: m.answer, id: m.id });
           else if (m.status === "error" || m.error) msgs.push({ role: "bot", err: true, text: "Câu trả lời này bị lỗi." });
         });
         chat.msgs = msgs.slice(-60); save(K_CHAT, chat); drawAll();
