@@ -6,7 +6,7 @@
 (function () {
   var P = location.pathname;
   // Trang lái xe: khung chọn + nút số điện thoại. Trang gói khám: chỉ nút số điện thoại (nhánh khám lái xe).
-  var LAI_XE = P.indexOf("2SRQSFcWYtvqzkT8") !== -1 || P.indexOf("sHb1Wm4ZenewL7Tn") !== -1;
+  var LAI_XE = P.indexOf("2SRQSFcWYtvqzkT8") !== -1;
   var GOI_KHAM = P.indexOf("88bzHBhVwM7eR49V") !== -1;
   if (!LAI_XE && !GOI_KHAM) return;
 
