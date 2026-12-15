@@ -6,6 +6,14 @@
 <meta name="robots" content="noindex">
 <title>Tư vấn BookingCare</title>
 <link rel="icon" type="image/svg+xml" href="/logo_bookingcare.svg">
+<!-- Google Tag Manager (GTM-WBQRVM), để đo chuyển đổi: trang đẩy các sự kiện chat_* vào dataLayer (xem hàm track) -->
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  dataLayer.push({ "gtm.start": new Date().getTime(), event: "gtm.js" });
+</script>
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WBQRVM"></script>
 <!--
   Trang chat của các bot BookingCare trên Dify Cloud (gói khám, lái xe), thay giao diện chat của Dify.
   nginx phục vụ trang này ở /chat/<mã app>; trang gọi webapp API của Dify (/api/passport, /api/parameters,
@@ -176,6 +184,17 @@ button{font-family:inherit}
     "88bzHBhVwM7eR49V": { title: "Tư vấn gói khám BookingCare", params: {"opening_statement": "Xin chào! Mình có thể giúp bạn tìm gói khám sức khỏe phù hợp tại BookingCare. Bạn quan tâm gói nào?", "suggested_questions": ["Khám sức khỏe lái xe", "Khám lấy giấy đi làm, visa,...", "Khám tổng quát", "Khám sức khỏe doanh nghiệp"]} }
   };
   var CODE = location.pathname.split("/").filter(Boolean).pop() || "";
+  // Sự kiện cho Google Tag Manager (đo chuyển đổi). Không gửi nội dung tin nhắn của khách.
+  //   chat_start          tin đầu tiên của một cuộc trò chuyện
+  //   chat_message_sent   mỗi tin khách gửi; chat_source: nhap | goi_y | form | nut | gui_lai
+  //   chat_link_click     bấm nút dẫn ra ngoài trong câu trả lời (vd. "Đặt lịch gói này"); link_url, link_text
+  //   chat_phone_reveal   bấm "Xem số điện thoại" và số đã hiện; catalog_ma
+  //   chat_phone_call     bấm vào số đã hiện để gọi; catalog_ma
+  function track(name, data) {
+    var e = { event: name, chat_app: CODE, chat_bot: (BOTS[CODE] || {}).title || "" };
+    for (var k in data || {}) e[k] = data[k];
+    try { window.dataLayer.push(e); } catch (err) {}
+  }
   // Trạng thái hiện trong lúc chờ chữ đầu tiên, theo tên bước của chatflow đang chạy
   var BUOC = {
     "Hiểu nhu cầu": "Đang tìm hiểu nhu cầu của bạn…",
@@ -336,12 +355,15 @@ button{font-family:inherit}
       var x = el("a", "btn " + variant);
       x.textContent = w.button;
       if (/\/sdt\?ma=/.test(link)) { x.href = "#"; x.setAttribute("role", "button"); x.dataset.sdt = link; }
-      else { x.href = link; x.target = "_blank"; x.rel = "noopener"; }
+      else {
+        x.href = link; x.target = "_blank"; x.rel = "noopener";
+        x.addEventListener("click", function () { track("chat_link_click", { link_url: link, link_text: w.button }); });
+      }
       return x;
     }
     if (a["data-message"]) {
       var b = el("button", "btn " + variant); b.type = "button"; b.textContent = w.button;
-      b.addEventListener("click", function () { if (!busy) send(a["data-message"]); });
+      b.addEventListener("click", function () { if (!busy) send(a["data-message"], "nut"); });
       return b;
     }
     return document.createTextNode("");
@@ -433,7 +455,7 @@ button{font-family:inherit}
       if (s.g >= 0) lines.push("Khoảng giá: " + G[s.g]);
       if (s.gc && inG.value.trim()) lines.push("Giá: " + inG.value.trim());
       s.sent = true; card.classList.add("sent"); [inR, inL, inG].forEach(function (i) { i.disabled = true; });
-      send(lines.join("\n"));
+      send(lines.join("\n"), "form");
     }
     paintAll();
     if (MQ.addEventListener) MQ.addEventListener("change", paintAll);
@@ -457,7 +479,7 @@ button{font-family:inherit}
     f.addEventListener("submit", function (e) {
       e.preventDefault(); if (busy || !active) return;
       var lines = fields.filter(function (p) { return p.x.value.trim(); }).map(function (p) { return p.name + ": " + p.x.value.trim(); });
-      if (lines.length) { active = false; send(lines.join("\n")); }
+      if (lines.length) { active = false; send(lines.join("\n"), "form"); }
     });
     return f;
   }
@@ -481,7 +503,8 @@ button{font-family:inherit}
   document.addEventListener("click", function (e) {
     var a = e.target.closest && e.target.closest("a[data-sdt]");
     if (!a) return;
-    if (a.dataset.st === "done") return;               // đã có số: để link tel: chạy
+    var ma = (a.dataset.sdt.match(/[?&]ma=([^&]+)/) || [])[1] || "";
+    if (a.dataset.st === "done") { track("chat_phone_call", { catalog_ma: ma }); return; }   // đã có số: để link tel: chạy
     e.preventDefault();
     if (a.dataset.st === "wait") return;
     a.dataset.st = "wait";
@@ -493,6 +516,7 @@ button{font-family:inherit}
         var tel = (list[0] || "").replace(/[^0-9+]/g, "");
         if (tel.length >= 6) a.href = "tel:" + tel;
         a.dataset.st = "done";
+        track("chat_phone_reveal", { catalog_ma: ma });
       })
       .catch(function () { a.dataset.st = ""; a.textContent = "Chưa tải được số, bấm lại"; });
   }, true);
@@ -519,7 +543,7 @@ button{font-family:inherit}
       var box = el("div", "sugs");
       params.suggested_questions.forEach(function (q) {
         var b = el("button", "sug"); b.type = "button"; b.textContent = q;
-        b.addEventListener("click", function () { send(q); }); box.appendChild(b);
+        b.addEventListener("click", function () { send(q, "goi_y"); }); box.appendChild(b);
       });
       $msgs.appendChild(box);
     }
@@ -549,7 +573,7 @@ button{font-family:inherit}
       while (i >= 0 && chat.msgs[i].role !== "me") i--;
       if (i < 0) return;
       var q = chat.msgs[i].text;
-      chat.msgs = chat.msgs.slice(0, i); save(K_CHAT, chat); drawAll(); send(q);
+      chat.msgs = chat.msgs.slice(0, i); save(K_CHAT, chat); drawAll(); send(q, "gui_lai");
     });
     bub.appendChild(b);
   }
@@ -563,9 +587,11 @@ button{font-family:inherit}
   function updateSend() { $send.disabled = !busy && !$q.value.trim(); }
 
   // ---------- Gửi và nhận câu trả lời (SSE) ----------
-  function send(text) {
+  function send(text, source) {
     text = String(text || "").trim();
     if (!text || busy) return;
+    if (!chat.conv && !chat.msgs.length) track("chat_start", { chat_source: source || "nhap" });
+    track("chat_message_sent", { chat_source: source || "nhap" });
     // Dify nối các tin trong một hội thoại thành chuỗi theo parent_message_id: không gửi thì tin mới thành một nhánh mới,
     // tách khỏi các lượt trước (nhật ký Dify hiện "2/2") và mô hình không còn nhớ các lượt trước.
     var parent = chat.conv ? lastMsgId() : "";
@@ -668,7 +694,7 @@ button{font-family:inherit}
       e.preventDefault(); submit();
     }
   });
-  function submit() { if (busy) return; var t = $q.value; if (!t.trim()) return; $q.value = ""; grow(); updateSend(); send(t); }
+  function submit() { if (busy) return; var t = $q.value; if (!t.trim()) return; $q.value = ""; grow(); updateSend(); send(t, "nhap"); }
   document.getElementById("composer").addEventListener("submit", function (e) { e.preventDefault(); submit(); });
   $send.addEventListener("click", function (e) { if (busy) { e.preventDefault(); stop(); } });
   function newChat() {
