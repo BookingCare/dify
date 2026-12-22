@@ -13,8 +13,8 @@
   var SP = " "; // dấu cách thường (U+FFA0 chỉ cần cho form gốc của Dify; iOS hiện nó thành rỗng)
   var R = ["Hà Nội", "TP.HCM"];
   var L = ["Xe máy", "Ô tô cá nhân", "Hành nghề (xe tải, xe khách)"];
-  var G = ["Dưới 500.000đ", "500.000đ – 1 triệu", "Trên 1 triệu"];
-  var GM = ["Dưới 500k", "500k – 1 triệu", "Trên 1 triệu"];
+  var G = ["Dưới 500.000đ", "500.000đ – 1 triệu"];
+  var GM = ["Dưới 500k", "500k – 1 triệu"];
   var MQ = window.matchMedia("(max-width:640px)");
   var ICON_CHECK = "<svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\" stroke-linecap=\"round\" aria-hidden=\"true\"><path d=\"M5 12l5 5L20 7\"></path></svg>";
   var ICON_PLUS = "<svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" aria-hidden=\"true\"><path d=\"M12 5v14M5 12h14\"></path></svg>";

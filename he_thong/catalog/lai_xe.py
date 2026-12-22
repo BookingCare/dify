@@ -30,7 +30,7 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
 DATA_DIR = os.environ.get("DATA_DIR", os.path.join(ROOT, "du_lieu"))
 UTM_SOURCE = "AI_laixe"  # every bookingcare.vn link this bot gives (tracking, separate from the package bot)
 SEPARATOR = "\n#####\n"  # item boundary inside a document (one facility, one section or one question)
-SOURCES = [("goi", "goi.csv"), ("co_so", "co_so.csv"), ("lai_xe", "goi_tham_khao.csv"),
+SOURCES = [("goi", "goi.csv"), ("goi", "danh_muc.csv"), ("co_so", "co_so.csv"), ("lai_xe", "goi_tham_khao.csv"),
            ("lai_xe", "co_so_duoc_kham.csv"), ("kien_thuc", "giay_to", "lai_xe.md")]
 TOP_QUY_DINH = 6  # regulation items passed to the answer step
 # Phone numbers of places that cannot be booked through BookingCare are not given to the bot: it shows a
@@ -74,8 +74,17 @@ def header(kind, **fields):
     return f"[{kind}] " + " | ".join(f"{k}={v}" for k, v in fields.items())
 
 
+def danh_muc_goi():
+    """ma_goi -> its exam items on one line, by group: "Khám lâm sàng: Khám mắt; ... | Xét nghiệm: ..."."""
+    goi = {}
+    for r in sorted(rows("goi", "danh_muc.csv"), key=lambda r: int(r["thu_tu"] or 0)):
+        goi.setdefault(r["ma_goi"], {}).setdefault(r["nhom"], []).append(r["hang_muc"].strip())
+    return {ma: " | ".join(f"{nhom}: {'; '.join(muc)}" for nhom, muc in nhoms.items()) for ma, nhoms in goi.items()}
+
+
 def dat_lich():
     """Bookable packages: one document each."""
+    danh_muc = danh_muc_goi()
     fac = {r["ma_co_so"]: r for r in rows("co_so", "co_so.csv")}
     docs = []
     for g in rows("goi", "goi.csv"):
@@ -94,6 +103,10 @@ def dat_lich():
                  "Gói khám sức khỏe lái xe ĐẶT LỊCH ĐƯỢC qua BookingCare",
                  f"Tên gói: {g['ten']}", f"Nơi khám: {f['ten']}", f"Địa chỉ: {f['dia_chi']}",
                  f"Tỉnh/thành: {tinh}", f"Giá: {price}"]
+        if danh_muc.get(g["ma_goi"]):
+            lines.append(f"Danh mục khám: {danh_muc[g['ma_goi']]}")
+        if g.get("thoi_gian_tra_ket_qua"):
+            lines.append(f"Thời gian khám: {g['thoi_gian_tra_ket_qua']}")
         for title, label in (("Giới thiệu", "Giới thiệu"), ("Chuẩn bị trước khi khám", "Chuẩn bị trước khi khám"),
                              ("Lưu ý giấy tờ", "Lưu ý giấy tờ của gói")):
             text = section(md, title)
@@ -157,6 +170,8 @@ def tham_khao(sdt):
                  f"Đối tượng / hạng bằng: {r['doi_tuong']}", f"Danh mục khám: {r['danh_muc']}"]
         if rieng:
             lines.append(f"Lưu ý riêng của cơ sở: {rieng}")
+        if r.get("thoi_gian_kham"):
+            lines.append(f"Thời gian khám: {r['thoi_gian_kham']}")
         if gio:
             lines.append(f"Giờ làm việc: {gio}")
         if r["dien_thoai"]:
@@ -317,7 +332,7 @@ def _match_co_so(q_co_so, text):
 
 def tra_cuu(yeu_cau):
     """yeu_cau: the "Gộp nhu cầu" step's JSON (nhu_cau, tinh, q_co_so, q_quy_dinh, tim_noi_kham,
-    noi_khac, da_neu). Returns {"noi_kham", "quy_dinh", "da_neu", "form"} for the answer step ("form": the choice
+    noi_khac, da_neu, muon_dat_lich, hoi_thoi_gian, hoi_danh_muc, doi_nhu_cau). Returns {"noi_kham", "quy_dinh", "da_neu", "form"} for the answer step ("form": the choice
     panel shown after the answer, or "")."""
     y = json.loads(yeu_cau) if isinstance(yeu_cau, str) else (yeu_cau or {})
     db = items()
@@ -328,10 +343,15 @@ def tra_cuu(yeu_cau):
             if it["loai"] == "danh_sach" and _match_co_so(q_co_so, it["text"].split(" có tên trong danh sách")[0]):
                 tinh = it["tinh"]
                 break
+    dat, tg, dm = (str(y.get(k, "false")).lower() == "true" for k in ("muon_dat_lich", "hoi_thoi_gian", "hoi_danh_muc"))
     return chon(  # every package of the province: lai_xe_chon.py filters by class and price, and says which fails
         nhu_cau=y.get("nhu_cau") or "{}", tim_noi_kham=str(y.get("tim_noi_kham", "false")),
         dat_lich=db.where({"dat_lich"}, tinh), tham_khao=db.where({"tham_khao"}, tinh),
         # a facility named: every package + Sở Y tế list, lai_xe_chon.py keeps the ones whose facility name matches
         theo_ten=db.where({"dat_lich", "tham_khao", "danh_sach"}) if q_co_so else [],
         quy_dinh=db.bm25(y.get("q_quy_dinh") or ""), luu_y_chung=db.where({"luu_y_chung"}),
-        da_neu_truoc=y.get("da_neu") or "", noi_khac=str(y.get("noi_khac", "false")))
+        da_neu_truoc=y.get("da_neu") or "", noi_khac=str(y.get("noi_khac", "false")),
+        muon_dat_lich=dat, hoi_thoi_gian=tg, hoi_danh_muc=dm,
+        doi_nhu_cau=str(y.get("doi_nhu_cau", "false")).lower() == "true",
+        # booking / "how long does it take" / "what is examined": about the places shown before, whatever the province
+        tat_ca=db.where({"dat_lich", "tham_khao"}) if dat or tg or dm else [])

@@ -99,6 +99,14 @@ EXTRACTOR_INSTRUCTION = (
     "- tim_noi_kham: true khi khách hỏi khám ở đâu, giá, gợi ý nơi khám, hỏi một cơ sở, hoặc trả lời khu vực / hạng "
     "bằng / khoảng giá (dù là câu đầu tiên hay trả lời câu trợ lý vừa hỏi, ví dụ \"TP.HCM, bằng A, quận Gò Vấp\"), hoặc muốn đặt lịch (\"đặt luôn\", \"đặt lịch\", \"book\"); false khi chỉ hỏi quy định, giấy tờ, thời hạn, bệnh tật.\n"
     "- noi_khac: true khi khách hỏi còn nơi khác, bên khác, chỗ nào nữa ngoài các nơi trợ lý vừa nêu (\"còn bên khác ko\").\n"
+    "- muon_dat_lich: true khi khách muốn đặt lịch, đặt khám, đăng ký khám ngay (\"đặt lịch\", \"đặt cái lịch\", \"đặt luôn\", "
+    "\"book cho mình\", \"đặt gói đầu tiên\"); khách nêu tên nơi khám muốn đặt, hoặc chỉ tới một gói trợ lý vừa nêu (\"gói đầu "
+    "tiên\") thì điền thêm co_so là tên nơi khám đó. false khi chỉ hỏi về việc đặt lịch (\"có cần đặt lịch trước không\").\n"
+    "- hoi_thoi_gian: true khi khách hỏi khám mất bao lâu, bao lâu có kết quả / có giấy, có lấy giấy trong ngày không; false khi "
+    "hỏi giờ mở cửa, giờ làm việc, hay giấy khám có giá trị bao lâu. Chỉ hỏi mất bao lâu thì tim_noi_kham là false; hỏi nơi nào "
+    "khám nhanh, lấy giấy ngay thì cả hai là true.\n"
+    "- hoi_danh_muc: true khi khách hỏi gói khám / buổi khám gồm những gì, khám những mục nào, có xét nghiệm gì (\"danh mục khám\", "
+    "\"gói này khám gì\"); chỉ hỏi như vậy thì tim_noi_kham là false. Khách chỉ tới một nơi trợ lý vừa nêu thì điền co_so.\n"
     "- cau_hoi: viết lại câu mới nhất thành câu hỏi đầy đủ, tự hiểu được (thay \"nơi đó\", \"gói này\" bằng tên trong "
     "hội thoại).")
 
@@ -114,6 +122,9 @@ PARAMS = [
     ("co_so", "string", "Tên bệnh viện / phòng khám khách hỏi", None),
     ("tim_noi_kham", "boolean", "Khách muốn biết nơi khám / giá / gợi ý cơ sở", None),
     ("noi_khac", "boolean", "Khách hỏi còn nơi / bên / cơ sở khác ngoài các nơi trợ lý đã nêu", None),
+    ("muon_dat_lich", "boolean", "Khách muốn đặt lịch khám ngay", None),
+    ("hoi_thoi_gian", "boolean", "Khách hỏi khám mất bao lâu / bao lâu có kết quả", None),
+    ("hoi_danh_muc", "boolean", "Khách hỏi gói khám gồm những mục gì", None),
     ("cau_hoi", "string", "Câu hỏi mới nhất viết lại cho đủ ý", None),
 ]
 

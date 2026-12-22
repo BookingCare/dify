@@ -162,7 +162,7 @@ Thông tin khám tổng quát của bệnh viện công (cơ sở có `loai` = `
 
 Dữ liệu tham khảo về khám sức khỏe lái xe ở các cơ sở BookingCare chưa hợp tác, nhập từ Google Sheet bằng `python3 he_thong/scripts/nhap_lai_xe.py <file.xlsx>` (chạy lại sẽ ghi đè 2 file dưới).
 
-- `goi_tham_khao.csv`: gói khám lái xe tham khảo (không có nút đặt lịch). Chatbot chỉ đưa khi khách hỏi khám lái xe: sau các gói đặt được, khi chưa đủ; hoặc khi khách hỏi đích danh cơ sở đó.
+- `goi_tham_khao.csv`: gói khám lái xe tham khảo (không có nút đặt lịch). Cột `thoi_gian_kham`: khám mất bao lâu, bao lâu có kết quả (`Khám khoảng 45 phút, có kết quả ngay sau khi khám`); để trống khi cơ sở chưa cho biết. Google Sheet cần có cột này trước khi nhập lại, nếu không sẽ mất. Gói đặt lịch được ghi ở cột `thoi_gian_tra_ket_qua` của `goi/goi.csv`. Chatbot chỉ đưa khi khách hỏi khám lái xe: sau các gói đặt được, khi chưa đủ; hoặc khi khách hỏi đích danh cơ sở đó.
 - `co_so_duoc_kham.csv`: cơ sở được Sở Y tế công bố đủ điều kiện khám lái xe; chỉ dùng để ghi chú cho gói tham khảo.
 - Cột `chi_dung_cho` = `lai_xe` ở mọi dòng. Dòng thiếu nhãn này bị bỏ qua (báo cảnh báo). Các cơ sở và gói ở đây KHÔNG dùng cho khám tổng quát, doanh nghiệp hay giấy tờ khác, và không được thêm vào `co_so/co_so.csv`.
 
