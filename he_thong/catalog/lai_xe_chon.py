@@ -8,6 +8,9 @@ Takes the items lai_xe.py found ({"content": text}, as Dify Knowledge returned c
             (which conditions, in which order); when nothing fits, which condition cannot be met; a reference
             place whose information is not confirmed (tin_cay=thap) carries a line telling the answer step to say so; or a line telling the answer step to ask for
             the province / to say nothing fits.
+            Three questions get a block of their own instead of a list of places: the customer wants to book (only bookable
+            packages, first the ones just shown), how long the check-up takes and what it includes (the "Thời gian khám" /
+            "Danh mục khám" of the places just shown or named).
   quy_dinh: the regulation / notes / Department of Health list chunks.
 When the general-notes item is missing (data not loaded) both blocks say LỖI TRA CỨU.
 Every package item starts with a header line written by lai_xe.py:
@@ -118,9 +121,58 @@ def khoang_gia(lo, hi):
     return f"từ {money(lo)} trở lên" if lo else f"dưới {money(hi)}" if hi else ""
 
 
+def dong(it, nhan):
+    """The value of an item's "<nhan>: ..." line, or ""."""
+    m = re.search(rf"^{nhan}: (.*)", it["text"], re.M)
+    return m.group(1).strip() if m else ""
+
+
+def nut(it):
+    m = re.search(r"<button.*?</button>", it["text"])
+    return m.group(0) if m else ""
+
+
+def khoi_dat_lich(goi, ghi_chu):
+    """NƠI KHÁM when the customer wants to book: the packages with their booking buttons and nothing else."""
+    if not goi:
+        return ghi_chu + "ĐẶT LỊCH – KHÔNG CÓ GÓI ĐẶT LỊCH ĐƯỢC: theo mục 7."
+    return (ghi_chu + f"ĐẶT LỊCH: khách muốn đặt lịch. Đưa đúng {len(goi)} gói dưới đây theo mục 7.\n\n" + "\n\n".join(
+        f"--- {i}.\nTên gói: {dong(x, 'Tên gói')}\nNơi khám: {dong(x, 'Nơi khám')}\nĐịa chỉ: {x['dia_chi']}\n"
+        f"Giá: {dong(x, 'Giá')}\nNút đặt lịch (chép NGUYÊN dòng này): {nut(x)}" for i, x in enumerate(goi, 1)))
+
+
+def khoi_thoi_gian(hoi, them):
+    """NƠI KHÁM when the customer asks how long it takes. hoi: the places asked about; them: other places with a known
+    time, given when none of the first has one."""
+    def dong_noi(x):
+        chua_xn = " (THÔNG TIN CHƯA ĐƯỢC XÁC NHẬN)" if x["tin_cay"] == "thap" else ""
+        return f"- {dong(x, 'Nơi khám')} ({x['tinh']}): {dong(x, 'Thời gian khám') or 'CHƯA CÓ thông tin thời gian khám'}{chua_xn}"
+    out = ["THỜI GIAN KHÁM: khách hỏi khám mất bao lâu. Trả lời theo mục 9."]
+    if hoi:
+        out += ["Nơi khách đang hỏi:"] + [dong_noi(x) for x in hoi]
+    if them:
+        out += ["Nơi khác đã có thông tin thời gian khám:"] + [dong_noi(x) for x in them]
+    return "\n".join(out)
+
+
+def khoi_danh_muc(hoi):
+    """NƠI KHÁM when the customer asks what the check-up includes: the exam items of the places asked about."""
+    out = ["DANH MỤC KHÁM: khách hỏi gói khám gồm những gì. Trả lời theo mục 10."]
+    for i, x in enumerate(hoi, 1):
+        m = re.search(r"^Danh mục khám: (.*?)(?=\n(?:Lưu ý riêng của cơ sở|Thời gian khám|Giờ làm việc|Giới thiệu|Chuẩn bị "
+                      r"trước khi khám|Lưu ý giấy tờ của gói|Nút |Ghi chú|Độ tin cậy)|\Z)", x["text"], re.M | re.S)
+        out.append(f"--- {i}. {dong(x, 'Tên gói')} – {dong(x, 'Nơi khám')}"
+                   + (" (THÔNG TIN CHƯA ĐƯỢC XÁC NHẬN)" if x["tin_cay"] == "thap" else "")
+                   + f"\n{m.group(1).strip() if m and m.group(1).strip() else 'CHƯA CÓ danh mục khám'}")
+    return "\n".join(out)
+
+
 def main(nhu_cau: str, tim_noi_kham: str, dat_lich: list, tham_khao: list, theo_ten: list, quy_dinh: list,
-         luu_y_chung: list, da_neu_truoc: str = "", noi_khac: str = "false") -> dict:
-    """dat_lich / tham_khao: every package of the province (any price); theo_ten: every package (a facility named)."""
+         luu_y_chung: list, da_neu_truoc: str = "", noi_khac: str = "false",
+         muon_dat_lich: bool = False, hoi_thoi_gian: bool = False, hoi_danh_muc: bool = False,
+         doi_nhu_cau: bool = False, tat_ca: list = ()) -> dict:
+    """dat_lich / tham_khao: every package of the province (any price); theo_ten: every package (a facility named);
+    tat_ca: every package, to look up the ones shown before (da_neu_truoc) when booking or asking how long it takes / what is examined."""
     if not luu_y_chung:
         # the general-notes item is always there, so its absence means the data did not load: say so instead of
         # telling the customer we have no information
@@ -141,8 +193,9 @@ def main(nhu_cau: str, tim_noi_kham: str, dat_lich: list, tham_khao: list, theo_
         return not (lo or hi) or (it["gia"] and it["gia"] >= lo and (not hi or it["gia"] <= hi))
 
     def key(it):  # in the customer's area first (a reference place there before a bookable package elsewhere), then
-        # bookable before reference, how reliable, a known price before none; not by price (sorted() keeps the sheet's order)
-        return (not o_khu_vuc(it), it["loai"] != "DAT_LICH", TIN_CAY.get(it["tin_cay"], 2), it["gia"] == 0)
+        # (asked for a quick place) a known duration, bookable before reference, how reliable, a known price before none; not by price (sorted() keeps the sheet's order)
+        return (not o_khu_vuc(it), hoi_thoi_gian and not dong(it, "Thời gian khám"), it["loai"] != "DAT_LICH",
+                TIN_CAY.get(it["tin_cay"], 2), it["gia"] == 0)
 
     # a facility the customer named: the packages or Sở Y tế list whose facility name contains every word given
     named, named_ds = [], []
@@ -161,6 +214,41 @@ def main(nhu_cau: str, tim_noi_kham: str, dat_lich: list, tham_khao: list, theo_
     notes, lines, chosen, form = [], [], [], ""
     shown_before = [m for m in (da_neu_truoc or "").split(",") if m]
     khac = str(noi_khac).lower() == "true"
+    tat_ca = unique(parse(tat_ca))
+    # the places the customer is talking about: the ones just shown, unless the conditions changed or another was named
+    vua_xem = [] if co_so or doi_nhu_cau or khac else [x for m in shown_before for x in tat_ca if x["ma"] == m]
+    co_tg = [x for x in tat_ca if dong(x, "Thời gian khám") and (not tinh or x["tinh"] == tinh)]
+    hoi_tg = mot_goi_moi_noi(named or vua_xem)
+    tim = str(tim_noi_kham).lower() == "true"
+    rieng = ""  # the block of a booking / duration question, in place of the list of places
+    if muon_dat_lich and not khac:
+        chosen = [x for x in unique(named) or vua_xem if x["loai"] == "DAT_LICH"][:MAX_NOI]
+        ghi = ""
+        if not chosen and (tinh or named or named_ds):
+            o_day = tinh or (named or named_ds)[0]["tinh"]
+            goi = sorted((x for x in tat_ca if x["loai"] == "DAT_LICH" and x["tinh"] == o_day), key=key)
+            chosen = mot_goi_moi_noi([x for x in goi if hop_gia(x)] or goi)[:MAX_NOI]
+            if chosen and co_so:
+                ghi += f"Khách nêu nơi khám: {co_so}. Các gói dưới đây là ở NƠI KHÁC: nói rõ điều này.\n"
+            if chosen and not hop_gia(chosen[0]):
+                ghi += f"Các gói dưới đây KHÔNG có giá {khoang_gia(lo, hi)} như khách muốn: nói rõ điều này.\n"
+            if chosen and kv and not any(o_khu_vuc(x) for x in chosen):
+                ghi += f"Các gói dưới đây KHÔNG ở {kv} mà ở khu vực khác cùng tỉnh/thành: nói rõ điều này.\n"
+        if chosen or tinh or named or named_ds:
+            rieng = khoi_dat_lich(chosen, ghi)
+    elif hoi_thoi_gian and not khac and (named or not named_ds) and (hoi_tg or not tim):
+        chosen = hoi_tg
+        them = [] if any(dong(x, "Thời gian khám") for x in hoi_tg) else mot_goi_moi_noi(
+            sorted(co_tg, key=key), {ten_noi(x) for x in hoi_tg})[:MAX_NOI]
+        rieng = khoi_thoi_gian(hoi_tg, them)
+    elif hoi_danh_muc and not khac and (named or vua_xem):  # none: the regulation says what every check-up includes
+        chosen = (unique(named) or vua_xem)[:MAX_NOI]
+        rieng = khoi_danh_muc(chosen)
+    if rieng:
+        qd = [str((r or {}).get("content", "")).strip() for r in list(quy_dinh or [])]
+        codes = [x["ma"] for x in chosen]  # places not shown before replace the old list (another province, ...)
+        return {"noi_kham": rieng, "quy_dinh": "\n\n".join(q for q in qd if q) or "(không tìm thấy)", "form": "",
+                "da_neu": ",".join(shown_before if set(codes) <= set(shown_before) else codes)}
     if named:
         notes.append(f"Khách hỏi về cơ sở: {co_so}. Các gói của cơ sở này đứng đầu danh sách.")
     elif named_ds:
@@ -168,7 +256,7 @@ def main(nhu_cau: str, tim_noi_kham: str, dat_lich: list, tham_khao: list, theo_
     if not tinh and not named and not named_ds:
         noi = "CHƯA BIẾT TỈNH/THÀNH: theo mục 2 (bảng lựa chọn được thêm tự động sau câu trả lời)."
         form = FORM
-    elif str(tim_noi_kham).lower() != "true" and not named and not named_ds:
+    elif not tim and not named and not named_ds:
         noi = "(Lượt này khách không hỏi nơi khám: không liệt kê nơi khám.)"
     else:
         all_ = unique(parse(dat_lich) + parse(tham_khao))
@@ -276,7 +364,7 @@ FORM = """
 <label for="{Nhu cầu}">Hoặc nhập nhu cầu</label>
 <input type="text" name="{Nhu cầu}" placeholder="Ví dụ: đổi bằng B2" />
 <label for="{Khoảng giá}">Khoảng giá (không bắt buộc)</label>
-<input type="select" name="{Khoảng giá}" data-options='["Dưới 500.000đ", "500.000đ – 1 triệu", "Trên 1 triệu"]' />
+<input type="select" name="{Khoảng giá}" data-options='["Dưới 500.000đ", "500.000đ – 1 triệu"]' />
 <label for="{Giá}">Hoặc nhập giá</label>
 <input type="text" name="{Giá}" placeholder="Ví dụ: dưới 300k" />
 <button data-size="small" data-variant="primary">Tìm gói</button>
