@@ -190,6 +190,7 @@ button{font-family:inherit}
   //   chat_link_click     bấm nút dẫn ra ngoài trong câu trả lời (vd. "Đặt lịch gói này"); link_url, link_text
   //   chat_phone_reveal   bấm "Xem số điện thoại" và số đã hiện; catalog_ma
   //   chat_phone_call     bấm vào số đã hiện để gọi; catalog_ma
+  //   chat_contact_click  bấm Zalo hay số tổng đài BookingCare trong khối liên hệ (link qua Catalog /lien_he); kenh: zalo | goi
   function track(name, data) {
     var e = { event: name, chat_app: CODE, chat_bot: (BOTS[CODE] || {}).title || "" };
     for (var k in data || {}) e[k] = data[k];
@@ -519,6 +520,15 @@ button{font-family:inherit}
         track("chat_phone_reveal", { catalog_ma: ma });
       })
       .catch(function () { a.dataset.st = ""; a.textContent = "Chưa tải được số, bấm lại"; });
+  }, true);
+
+  // ---------- Khối liên hệ: Zalo và số tổng đài BookingCare đi qua Catalog /lien_he (Catalog đếm lượt rồi chuyển tiếp) ----------
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest && e.target.closest('a[href*="/lien_he?kenh="]');
+    if (!a) return;
+    var kenh = (a.getAttribute("href").match(/[?&]kenh=(\w+)/) || [])[1] || "";
+    track("chat_contact_click", { kenh: kenh });
+    if (kenh === "goi") a.removeAttribute("target");   // chuyển tới tel: ngay trong tab, không mở tab trống
   }, true);
 
   // ---------- Vẽ hội thoại ----------

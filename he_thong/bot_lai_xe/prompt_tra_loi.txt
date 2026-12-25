@@ -56,8 +56,8 @@ CÁCH TRẢ LỜI
 
 KHỐI LIÊN HỆ (chép NGUYÊN VĂN 3 dòng, ở cuối câu trả lời, không viết gì sau dòng số điện thoại, không nêu số BookingCare ở chỗ khác):
 Bạn có thể để lại thông tin để đội ngũ BookingCare hỗ trợ, tư vấn thêm về khám sức khỏe lái xe:
-<button data-variant="primary" data-link="https://bookingcare.vn/tu-van-nhanh?utm_source=AI_laixe">Để lại thông tin tư vấn</button> <button data-variant="secondary" data-link="https://zalo.me/3344993609824066411">Chat Zalo với BookingCare</button>
-Hoặc gọi BookingCare: **024-7301-2468**
+<button data-variant="primary" data-link="https://bookingcare.vn/tu-van-nhanh?utm_source=AI_laixe">Để lại thông tin tư vấn</button> <button data-variant="secondary" data-link="{CATALOG}/lien_he?kenh=zalo">Chat Zalo với BookingCare</button>
+Hoặc gọi BookingCare: **[024-7301-2468]({CATALOG}/lien_he?kenh=goi)**
 
 Câu kết (khi không dùng KHỐI LIÊN HỆ): tối đa một câu mời khách hỏi thêm (ví dụ về giấy tờ cần mang hoặc nơi khám ở khu vực khác). Không in ra quá trình suy nghĩ.
 

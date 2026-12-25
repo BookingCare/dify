@@ -13,6 +13,8 @@ Endpoints
   GET  /sdt?ma=...      the lái xe bot's "Xem số điện thoại" button (place without booking): logs the click in
                         nhat_ky/xem_sdt.csv, then answers the number as JSON (&json=1, the lái xe page's script shows it
                         on the button) or redirects to tel: (no page of its own)
+  GET  /lien_he?kenh=zalo|goi   the lái xe bot's "Chat Zalo với BookingCare" button and BookingCare hotline link:
+                        logs the click in nhat_ky/xem_sdt.csv (loai "bookingcare"), then redirects to Zalo / tel:
   GET  /xem_sdt         report of those clicks (per place, latest clicks); ?dang=json|csv for data, ?tu=&den=
                         (YYYY-MM-DD) for a date range, ?test=1 for the test clicks
   GET  /goi/<ma>        one package as the chatbot sees it (for checking)
@@ -365,6 +367,16 @@ def log_xem_sdt(ma, place, headers):
         print(f"log_xem_sdt: {e}", flush=True)
 
 
+# BookingCare's own contact channels in the lái xe bot's contact block (bot_lai_xe/prompt_tra_loi.txt): the links go
+# through GET /lien_he, which logs the click like a "Xem số điện thoại" one and redirects
+LIEN_HE = {
+    "zalo": {"ma": "bookingcare_zalo", "loai": "bookingcare", "co_so": "BookingCare – Chat Zalo", "ten_goi": "",
+             "tinh": "", "dich": ZALO_BOOKINGCARE},
+    "goi": {"ma": "bookingcare_goi", "loai": "bookingcare", "co_so": f"BookingCare – Gọi {HOTLINE_BOOKINGCARE}",
+            "ten_goi": "", "tinh": "", "dich": "tel:" + re.sub(r"\D", "", HOTLINE_BOOKINGCARE)},
+}
+
+
 def tel_sdt(place):
     """The tel: link of a place's first number: where a /sdt link opened without the lái xe page's script goes."""
     so = [x.strip() for x in re.split(r"\s*/\s*|\s*;\s*", place["dien_thoai"]) if x.strip()]
@@ -411,7 +423,7 @@ def bao_cao_xem_sdt(rows):
             "<title>Khách xem số điện thoại</title><style>body{font-family:-apple-system,Segoe UI,Roboto,sans-serif;"
             "margin:24px;color:#101828}table{border-collapse:collapse;margin:8px 0 28px}td,th{border-bottom:1px solid "
             "#EAECF0;padding:6px 10px;text-align:left;font-size:14px}.n{text-align:right}h2{font-size:16px}</style>"
-            f"</head><body><h1>Khách bấm “Xem số điện thoại” (bot lái xe)</h1><p>Tổng: {len(rows)} lượt, "
+            f"</head><body><h1>Khách bấm “Xem số điện thoại” và liên hệ BookingCare (bot lái xe)</h1><p>Tổng: {len(rows)} lượt, "
             f"{len(dem)} nơi. Dữ liệu: <a href=\"?dang=csv\">tải CSV</a> · <a href=\"?dang=json\">JSON</a>. "
             "Lọc theo ngày: thêm <code>?tu=2026-12-01&amp;den=2026-12-31</code>.</p><h2>Theo nơi khám</h2><table><tr><th>Nơi khám</th>"
             f"<th>Tỉnh</th><th class=n>Lượt</th></tr>{tong}</table><h2>100 lượt gần nhất</h2><table><tr><th>Thời gian</th>"
@@ -2213,6 +2225,22 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send(404, "không có số điện thoại này")
             self.send_response(302)
             self.send_header("Location", tel)
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return None
+        if path == "/lien_he":
+            q = parse_qs(urlparse(self.path).query)
+            kenh = LIEN_HE.get((q.get("kenh") or [""])[0])
+            if not kenh:
+                return self.send(404, "không có kênh liên hệ này")
+            info = {k: v for k, v in self.headers.items()}
+            info["_ip"] = self.client_address[0]
+            info["_trang"] = (q.get("trang") or [""])[0][:300] or self.headers.get("Referer") or ""
+            info["_test"] = (q.get("test") or [""])[0] == "1"
+            log_xem_sdt(kenh["ma"], kenh, info)
+            self.send_response(302)
+            self.send_header("Location", kenh["dich"])
             self.send_header("Cache-Control", "no-store")
             self.send_header("Content-Length", "0")
             self.end_headers()

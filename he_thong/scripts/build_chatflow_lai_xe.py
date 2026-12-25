@@ -26,10 +26,14 @@ from build_chatflow import MODEL, PROVIDER, TOOL_PROVIDER, TOOL_PROVIDER_ID, edg
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "catalog"))
 from lai_xe_chon import FORM  # noqa: E402  the choice panel (US5), also in the opening message
+import lai_xe  # noqa: E402
 
 BOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "bot_lai_xe")
 NOI = os.environ.get("DIFY_NOI", "")  # dev / prod: settings in bot_lai_xe/.env.<NOI>; empty: Dify local
 NOI = {"cloud": "dev"}.get(NOI, NOI)  # the old name of dev
+# Where browsers reach the Catalog of each environment (PUBLIC_URL of dify_catalog, Platform deployer/*/bin/dify-deploy.sh):
+# the contact block's Zalo and hotline links go through its GET /lien_he, which counts the clicks
+CATALOG_PUBLIC = {"dev": "https://catalog.dev.bookingcare.vn", "prod": "https://catalog.bookingcare.vn"}.get(NOI, lai_xe.PUBLIC_URL)
 
 # Splits the Catalog's JSON answer into the blocks the answer step reads (the whole string is the node's code).
 TACH_CODE = """import json
@@ -180,7 +184,7 @@ def main():
             "type": "llm", "title": "Trả lời", "desc": "", "model": model(0.1, 8000, effort="low"),
             # (a style reminder appended to the latest message leaked into the answer verbatim: keep rules in the system prompt)
             "memory": memory(window=8),
-            "prompt_template": [{"role": "system", "text": read("prompt_tra_loi.txt")
+            "prompt_template": [{"role": "system", "text": read("prompt_tra_loi.txt").replace("{CATALOG}", CATALOG_PUBLIC)
                                  + "\n\n## NHU CẦU\n{{#gop.nhu_cau#}}\n\n## NƠI KHÁM\n{{#chon.noi_kham#}}"
                                  + "\n\n## QUY ĐỊNH VÀ LƯU Ý\n{{#chon.quy_dinh#}}"}],
             "context": {"enabled": False, "variable_selector": []}, "variables": [], "vision": {"enabled": False}}),
