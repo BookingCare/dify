@@ -179,6 +179,9 @@ button{font-family:inherit}
   // Lời chào và câu gợi ý chép từ Dify, để lần đầu vào trang hiện ngay; trang vẫn lấy bản mới từ /api/parameters
   // và vẽ lại nếu Dify đã đổi (sửa lời chào trên Dify thì nên chép lại vào đây)
   var LAI_XE = { title: "Tư vấn khám sức khỏe lái xe BookingCare", params: {"opening_statement": "Xin chào! Mình là trợ lý tư vấn khám sức khỏe lái xe của BookingCare. Chọn nhanh các tiêu chí bên dưới rồi bấm **Tìm gói**, hoặc hỏi mình về giấy tờ, quy định khám.\n\n<form data-format=\"text\">\n<label for=\"Khuﾠvực\">Khu vực (bắt buộc)</label>\n<input type=\"select\" name=\"Khuﾠvực\" data-options='[\"Hà Nội\", \"TP.HCM\", \"Tỉnh khác\"]' />\n<label for=\"Nơiﾠở\">Quận / phường bạn ở, hoặc tên tỉnh nếu chọn Tỉnh khác (không bắt buộc)</label>\n<input type=\"text\" name=\"Nơiﾠở\" placeholder=\"Ví dụ: Cầu Giấy\" />\n<label for=\"Hạngﾠbằng\">Hạng bằng (không bắt buộc)</label>\n<input type=\"select\" name=\"Hạngﾠbằng\" data-options='[\"Xe máy\", \"Ô tô cá nhân\", \"Hành nghề (xe tải, xe khách)\"]' />\n<label for=\"Nhuﾠcầu\">Hoặc nhập nhu cầu</label>\n<input type=\"text\" name=\"Nhuﾠcầu\" placeholder=\"Ví dụ: đổi bằng B2\" />\n<label for=\"Khoảngﾠgiá\">Khoảng giá (không bắt buộc)</label>\n<input type=\"select\" name=\"Khoảngﾠgiá\" data-options='[\"Dưới 500.000đ\", \"500.000đ – 1 triệu\"]' />\n<label for=\"Giá\">Hoặc nhập giá</label>\n<input type=\"text\" name=\"Giá\" placeholder=\"Ví dụ: dưới 300k\" />\n<button data-size=\"small\" data-variant=\"primary\">Tìm gói</button>\n</form>", "suggested_questions": []} };
+  // Bot khám sức khỏe đi làm, đi học, visa: lời chào lấy từ /api/parameters. Thêm dòng "<mã app>": GIAY_KHAM vào BOTS
+  // khi app đã tạo trên Dify Cloud (chatflow: he_thong/bot_giay_kham/chatflow_giay_kham.*.yml)
+  var GIAY_KHAM = { title: "Tư vấn khám sức khỏe đi làm, đi học, visa BookingCare", params: null };
   var BOTS = {
     "2SRQSFcWYtvqzkT8": LAI_XE,
     "88bzHBhVwM7eR49V": { title: "Tư vấn gói khám BookingCare", params: {"opening_statement": "Xin chào! Mình có thể giúp bạn tìm gói khám sức khỏe phù hợp tại BookingCare. Bạn quan tâm gói nào?", "suggested_questions": ["Khám sức khỏe lái xe", "Khám lấy giấy đi làm, visa,...", "Khám tổng quát", "Khám sức khỏe doanh nghiệp"]} }
@@ -370,16 +373,23 @@ button{font-family:inherit}
     return document.createTextNode("");
   }
 
-  // ---------- Khung chọn tiêu chí của bot lái xe (thay form của Dify trong lời chào và câu trả lời) ----------
-  var R = ["Hà Nội", "TP.HCM"], L = ["Xe máy", "Ô tô cá nhân", "Hành nghề (xe tải, xe khách)"];
-  var G = ["Dưới 500.000đ", "500.000đ – 1 triệu"], GM = ["Dưới 500k", "500k – 1 triệu"];
+  // ---------- Khung chọn tiêu chí (thay form của Dify trong lời chào và câu trả lời) ----------
+  // Bot lái xe: hàng "Hạng bằng"; bot đi làm, đi học, visa: hàng "Loại giấy". Dòng gửi đi cùng dạng tin form Dify.
+  var R = ["Hà Nội", "TP.HCM"];
+  var KHUNG_LAI_XE = { lb: "Hạng bằng", L: ["Xe máy", "Ô tô cá nhân", "Hành nghề (xe tải, xe khách)"], def: 1,
+    ph: "Ví dụ: đổi bằng B2", none: "Mọi hạng bằng",
+    G: ["Dưới 500.000đ", "500.000đ – 1 triệu"], GM: ["Dưới 500k", "500k – 1 triệu"] };
+  var KHUNG_GIAY_KHAM = { lb: "Loại giấy", L: ["Đi làm", "Đi học", "Xin visa"], def: 0,
+    ph: "Ví dụ: visa đi Úc, con 10 tuổi nhập học", none: "Mọi loại giấy",
+    G: ["Dưới 500.000đ", "500.000đ – 1 triệu", "Trên 1 triệu"], GM: ["Dưới 500k", "500k – 1 triệu", "Trên 1 triệu"] };
   var MQ = window.matchMedia("(max-width:640px)");
   var ICON_CHECK = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>';
   var ICON_PLUS = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
   var ICON_SEARCH = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>';
 
-  function laiXeCard(active) {
-    var s = { r: 0, l: 1, g: -1, rc: false, lc: false, gc: false, sent: !active };
+  function laiXeCard(active, k) {
+    var L = k.L, G = k.G, GM = k.GM;
+    var s = { r: 0, l: k.def, g: -1, rc: false, lc: false, gc: false, sent: !active };
     var card = el("section", "bcf" + (active ? "" : " sent"));
     card.setAttribute("aria-label", "Tiêu chí tìm gói khám");
     function row(label, req) {
@@ -416,8 +426,8 @@ button{font-family:inherit}
     var errR = el("div", "bcf-err", "Nhập khu vực bạn muốn tìm"); errR.setAttribute("role", "alert"); rowR.col.appendChild(errR);
     function showErrR(on) { inR.classList.toggle("err", on); errR.classList.toggle("on", on); }
     inR.addEventListener("input", function () { if (inR.value.trim()) showErrR(false); });
-    var rowL = row("Hạng bằng", false), cL = chipList(rowL, L, "l", "Nhu cầu khác", null, "Khác");
-    var inL = input(rowL.col, "Ví dụ: đổi bằng B2", "Nhu cầu khác");
+    var rowL = row(k.lb, false), cL = chipList(rowL, L, "l", "Nhu cầu khác", null, "Khác");
+    var inL = input(rowL.col, k.ph, "Nhu cầu khác");
     var rowG = row("Khoảng giá", false), cG = chipList(rowG, G, "g", "Nhập giá", GM);
     var inG = input(rowG.col, "Ví dụ: dưới 300.000đ", "Giá tự nhập");
     cR.extra.addEventListener("click", function () { if (s.sent) return; if (s.rc) { s.rc = false; s.r = 0; } else { s.rc = true; s.r = -1; } paintAll(); if (s.rc) inR.focus(); });
@@ -442,7 +452,7 @@ button{font-family:inherit}
       inR.style.display = s.rc ? "" : "none"; if (!s.rc) showErrR(false);
       inL.style.display = s.lc ? "" : "none"; inG.style.display = s.gc ? "" : "none";
       var reg = s.rc ? (inR.value.trim() || "Khu vực khác") : R[s.r];
-      var lic = s.l >= 0 ? L[s.l] : (s.lc ? (inL.value.trim() || "Nhu cầu riêng") : "Mọi hạng bằng");
+      var lic = s.l >= 0 ? L[s.l] : (s.lc ? (inL.value.trim() || "Nhu cầu riêng") : k.none);
       var pri = s.g >= 0 ? (MQ.matches ? GM : G)[s.g] : (s.gc ? (inG.value.trim() || "Giá tự nhập") : "Mọi mức giá");
       sum.innerHTML = (MQ.matches ? "" : "Đang chọn: ") + "<b></b>";
       sum.querySelector("b").textContent = [reg, lic, pri].join(" · ");
@@ -451,7 +461,7 @@ button{font-family:inherit}
       if (s.sent || busy) return;
       if (s.rc && !inR.value.trim()) { showErrR(true); inR.focus(); return; }
       var lines = ["Khu vực: " + (s.rc ? inR.value.trim() : R[s.r])];   // cùng dạng tin form Dify vẫn gửi
-      if (s.l >= 0) lines.push("Hạng bằng: " + L[s.l]);
+      if (s.l >= 0) lines.push(k.lb + ": " + L[s.l]);
       if (s.lc && inL.value.trim()) lines.push("Nhu cầu: " + inL.value.trim());
       if (s.g >= 0) lines.push("Khoảng giá: " + G[s.g]);
       if (s.gc && inG.value.trim()) lines.push("Giá: " + inG.value.trim());
@@ -494,7 +504,8 @@ button{font-family:inherit}
       // form chỉ hiện ở tin cuối của trợ lý: lựa chọn đã gửi nằm trong tin của khách, form cũ không cần giữ
       if (w.button != null) x = buildButton(w);
       else if (!opt.active || opt.streaming) x = document.createTextNode("");
-      else if (/Hạng/.test(w.form) && /Tìm gói/.test(w.form)) x = laiXeCard(true);
+      else if (/Hạng/.test(w.form) && /Tìm gói/.test(w.form)) x = laiXeCard(true, KHUNG_LAI_XE);
+      else if (/Loại.giấy/.test(w.form) && /Tìm gói/.test(w.form)) x = laiXeCard(true, KHUNG_GIAY_KHAM);
       else x = genericForm(w.form, true);
       spots[i].parentNode.replaceChild(x, spots[i]);
     }

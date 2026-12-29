@@ -166,6 +166,18 @@ Dữ liệu tham khảo về khám sức khỏe lái xe ở các cơ sở Bookin
 - `co_so_duoc_kham.csv`: cơ sở được Sở Y tế công bố đủ điều kiện khám lái xe; chỉ dùng để ghi chú cho gói tham khảo.
 - Cột `chi_dung_cho` = `lai_xe` ở mọi dòng. Dòng thiếu nhãn này bị bỏ qua (báo cảnh báo). Các cơ sở và gói ở đây KHÔNG dùng cho khám tổng quát, doanh nghiệp hay giấy tờ khác, và không được thêm vào `co_so/co_so.csv`.
 
+## giay_kham/ (chỉ dùng cho trợ lý khám sức khỏe đi làm, đi học, visa)
+
+- `goi_tham_khao.csv`: nơi khám tham khảo (cơ sở BookingCare chưa hợp tác, không có nút đặt lịch), **cùng cột với `lai_xe/goi_tham_khao.csv`**, nên dùng lại được mẫu Google Sheet của lái xe. Hiện chưa có dòng nào: đội điền Sheet rồi chép vào đây.
+  - `ma`: mã không trùng, ví dụ `GK001`.
+  - `chi_dung_cho`: `di_lam_di_hoc`, `visa` hoặc `work_permit`. Dòng có giá trị khác bị bỏ qua.
+  - `tinh`: viết như `co_so/co_so.csv` (`Hà Nội`, `Thành phố Hồ Chí Minh`, `Đà Nẵng`...).
+  - `doi_tuong`: ai khám được. Chatbot lọc theo các cụm sau: `từ đủ 18 tuổi trở lên` / `người lớn` (khách dưới 18 tuổi không thấy gói này), `dưới 18 tuổi` / `trẻ em` / `học sinh` (khách từ 18 tuổi không thấy). Gói visa ghi rõ nước (`Visa Úc, New Zealand`) hoặc `mọi nước`; gói visa không ghi nước nào sẽ không hiện khi khách nêu nước.
+  - `luu_y`: như lái xe, phần `GIẤY TỜ: ...` là lưu ý chung của loại giấy, phần `RIÊNG CƠ SỞ: ...` là của nơi đó.
+  - `do_tin_cay`: `cao`, `tb`, `thap`. `thap` thì chatbot dặn khách gọi cơ sở kiểm tra trước.
+- Gói đặt lịch được vẫn ở `goi/goi.csv` với `muc_dich` `di_lam_di_hoc`, `visa` hoặc `work_permit`.
+- Quy định lấy từ `kien_thuc/giay_to/di_lam_di_hoc.md`, `visa.md`, `work_permit.md` và `kien_thuc/doanh_nghiep/danh_muc_tt25.md`. `visa.md` và `work_permit.md` còn trống: mục nào trống thì chatbot nói chưa có thông tin và đưa khối liên hệ.
+
 ## kien_thuc/
 
 Mọi file đều có phần đầu:

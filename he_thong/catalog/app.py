@@ -22,6 +22,7 @@ Endpoints
   GET  /openapi.json    OpenAPI schema of the endpoints the chatbot uses (Dify custom tool)
   POST /lai_xe          the driving-licence bot: body {"yeu_cau": "<JSON of its Gộp nhu cầu step>"} ->
                         JSON {"noi_kham", "quy_dinh", "da_neu"} (see lai_xe.py)
+  POST /giay_kham       the work / school / visa check-up bot: the same, see giay_kham.py
 """
 import collections
 import csv
@@ -38,6 +39,7 @@ from types import SimpleNamespace
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
+import giay_kham
 import lai_xe
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
@@ -2209,7 +2211,7 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/sdt":
             q = parse_qs(urlparse(self.path).query)
             ma = (q.get("ma") or [""])[0]
-            place = lai_xe.items().sdt.get(ma)
+            place = lai_xe.items().sdt.get(ma) or giay_kham.items().sdt.get(ma)
             if not place:
                 return self.send(404, "không có số điện thoại này")
             info = {k: v for k, v in self.headers.items()}
@@ -2269,12 +2271,12 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         path = urlparse(self.path).path.rstrip("/")
-        if path not in ("/tra_cuu", "/lai_xe"):
+        if path not in ("/tra_cuu", "/lai_xe", "/giay_kham"):
             return self.send(404, "not found")
         body = self.rfile.read(int(self.headers.get("Content-Length") or 0)).decode("utf-8", "replace")
-        if path == "/lai_xe":
+        if path in ("/lai_xe", "/giay_kham"):
             try:
-                out = lai_xe.tra_cuu(json.loads(body).get("yeu_cau") or "{}")
+                out = (lai_xe if path == "/lai_xe" else giay_kham).tra_cuu(json.loads(body).get("yeu_cau") or "{}")
             except (ValueError, AttributeError) as e:
                 return self.send(400, f"yeu_cau không đọc được: {e}")
             return self.send(200, json.dumps(out, ensure_ascii=False), "application/json")

@@ -1,0 +1,73 @@
+"""Code node "Gộp nhu cầu" of the work / school / visa check-up bot (the whole file is the node's code).
+
+Merges what the latest question says (Parameter Extractor outputs) into the needs kept from earlier turns
+(conversation.nhu_cau, JSON) and builds yeu_cau, the request the next step sends to the Catalog (POST /giay_kham,
+he_thong/catalog/giay_kham.py). The same rules as the driving-licence bot (bot_lai_xe/gop_nhu_cau.py): a value the
+customer gives replaces the old one; a new price replaces both bounds; changing province drops the old area;
+changing document drops the visa country; bo_gia / bo_khu_vuc drop them. doi_nhu_cau: the conditions changed this turn.
+"""
+import json
+
+LOAI = {"đi làm": "di_lam", "di lam": "di_lam", "đi học": "di_hoc", "di hoc": "di_hoc", "visa": "visa",
+        "xin visa": "visa", "work permit": "work_permit", "work_permit": "work_permit", "di_lam": "di_lam",
+        "di_hoc": "di_hoc"}
+
+
+def main(truoc: str, tinh: str, khu_vuc: str, loai_giay: str, do_tuoi, nuoc: str, gia_toi_thieu, gia_toi_da, bo_gia,
+         bo_khu_vuc, co_so: str, cau_hoi: str, tim_noi_kham, query: str, noi_khac=False, da_neu: str = "",
+         muon_dat_lich=False, hoi_thoi_gian=False, hoi_danh_muc=False) -> dict:
+    try:
+        nhu = json.loads(truoc or "{}")
+    except ValueError:
+        nhu = {}
+    cu = {k: v for k, v in nhu.items() if k != "co_so"}
+    tinh = (tinh or "").strip()
+    if tinh in ("Tỉnh khác", "Khác"):
+        tinh = "khác"
+    if tinh and tinh != nhu.get("tinh"):
+        nhu["tinh"] = tinh
+        nhu.pop("khu_vuc", None)
+    if (khu_vuc or "").strip():
+        nhu["khu_vuc"] = khu_vuc.strip()
+    if str(bo_khu_vuc).lower() == "true":
+        nhu.pop("khu_vuc", None)
+    loai = LOAI.get((loai_giay or "").strip().lower(), "")
+    if loai and loai != nhu.get("loai_giay"):
+        nhu["loai_giay"] = loai
+        if loai != "visa":
+            nhu.pop("nuoc", None)
+    if (nuoc or "").strip():
+        nhu["nuoc"] = nuoc.strip()
+        nhu["loai_giay"] = "visa"
+    t = int(float(do_tuoi or 0))
+    if 0 < t < 120:
+        nhu["do_tuoi"] = t
+    lo, hi = int(float(gia_toi_thieu or 0)), int(float(gia_toi_da or 0))
+    if lo or hi:
+        nhu["gia_toi_thieu"], nhu["gia_toi_da"] = lo, hi
+    if str(bo_gia).lower() == "true":
+        nhu.pop("gia_toi_thieu", None)
+        nhu.pop("gia_toi_da", None)
+    doi = nhu.keys() - {"co_so"} != cu.keys() or any(nhu[k] != v for k, v in cu.items())
+    co_so = (co_so or "").strip()
+    nhu["co_so"] = co_so  # only this turn
+    khac = str(noi_khac).lower() == "true"
+    tim = str(tim_noi_kham).lower() == "true" or bool(co_so) or khac
+    dat, tg = str(muon_dat_lich).lower() == "true", str(hoi_thoi_gian).lower() == "true"
+    hoi = (cau_hoi or "").strip() or (query or "").strip()
+    yeu_cau = {
+        "nhu_cau": json.dumps(nhu, ensure_ascii=False),
+        "tinh": nhu.get("tinh", ""),
+        "loai_giay": nhu.get("loai_giay", ""),
+        "q_co_so": co_so,
+        "q_quy_dinh": hoi + (" Lưu ý chung khi đi khám, giấy tờ cần mang" if tim and not dat else "")
+                      + (" Thời gian trả giấy khám" if tg else ""),
+        "tim_noi_kham": "true" if tim else "false",
+        "noi_khac": "true" if khac else "false",
+        "muon_dat_lich": "true" if dat else "false",
+        "hoi_thoi_gian": "true" if tg else "false",
+        "hoi_danh_muc": "true" if str(hoi_danh_muc).lower() == "true" else "false",
+        "doi_nhu_cau": "true" if doi else "false",
+        "da_neu": da_neu or "",
+    }
+    return {"nhu_cau": yeu_cau["nhu_cau"], "yeu_cau": json.dumps(yeu_cau, ensure_ascii=False)}
