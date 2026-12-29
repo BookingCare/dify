@@ -20,7 +20,7 @@ import json
 import re
 import unicodedata
 
-MAX_NOI = 3  # US5: at most 3 packages
+MAX_NOI = 5  # at most 5 places (US5 said 3; raised to 5 on 2026-12-29)
 NHOM_TAT_CA = {1, 2, 3}
 # licence classes of Thông tư 36's three groups (old classes B2, C, E... map to the group of the new ones)
 HANG_NHOM = {"a1": 1, "b1": 1, "a": 2, "b": 2, "b2": 2, "c1": 3, "c": 3, "d1": 3, "d2": 3, "d": 3, "e": 3, "f": 3,
