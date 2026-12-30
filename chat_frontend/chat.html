@@ -189,11 +189,11 @@ button{font-family:inherit}
   };
   var CODE = location.pathname.split("/").filter(Boolean).pop() || "";
   // Trang gói khám: bấm gợi ý "Khám sức khỏe lái xe" / "Khám sức khỏe đi làm" thì mở trang của bot riêng
-  // (laixe / dilam, cùng môi trường: trang *.dev.bookingcare.vn mở bản .dev) thay vì hỏi bot gói khám.
+  // (laixe / dilam, luôn bản thật *.bookingcare.vn, cả khi đang ở trang .dev) thay vì hỏi bot gói khám.
   var CHUYEN_BOT = { "88bzHBhVwM7eR49V": [[/lái xe/i, "laixe"], [/^Khám sức khỏe đi làm$/i, "dilam"]] };
   function chuyenBot(q) {
     var r = (CHUYEN_BOT[CODE] || []).filter(function (x) { return x[0].test(q); })[0];
-    return r ? "https://" + r[1] + (/\.dev\./.test(location.hostname) ? ".dev" : "") + ".bookingcare.vn/" : "";
+    return r ? "https://" + r[1] + ".bookingcare.vn/" : "";
   }
   // Sự kiện cho Google Tag Manager (đo chuyển đổi). Không gửi nội dung tin nhắn của khách.
   //   chat_start          tin đầu tiên của một cuộc trò chuyện
