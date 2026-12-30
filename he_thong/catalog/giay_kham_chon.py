@@ -167,7 +167,7 @@ def main(nhu_cau: str, tim_noi_kham: str, dat_lich: list, tham_khao: list, theo_
                          "(theo mục 4: gợi ý khách nới điều kiện).")
         chosen = pool[:MAX_NOI]
         noi_o = "TP.HCM" if tinh == "Thành phố Hồ Chí Minh" else tinh
-        ten_loai = LOAI.get(loai, "đi làm, đi học")
+        ten_loai = LOAI.get(loai, "đi làm")
         dk = ("visa " + nhu.get("nuoc", "").strip() if nuoc else ten_loai).strip()
         dk_tuoi = (f"cho người {tuoi} tuổi" if tuoi else "") + (" cho " + GIOI[gioi] if gioi else "")
         dk_gia = khoang_gia(lo, hi)
@@ -244,7 +244,7 @@ FORM = """
 <label for="{Giới tính}">Giới tính</label>
 <input type="select" name="{Giới tính}" data-options='["Nam", "Nữ"]' />
 <label for="{Nhu cầu}">Hoặc nhập nhu cầu</label>
-<input type="text" name="{Nhu cầu}" placeholder="Ví dụ: xin visa đi Úc, con 10 tuổi nhập học" />
+<input type="text" name="{Nhu cầu}" placeholder="Ví dụ: cần lấy giấy trong ngày" />
 <label for="{Khoảng giá}">Khoảng giá (không bắt buộc)</label>
 <input type="select" name="{Khoảng giá}" data-options='["Dưới 1 triệu", "Trên 1 triệu"]' />
 <label for="{Giá}">Hoặc nhập giá</label>

@@ -208,7 +208,7 @@ def tra_cuu(yeu_cau):
     y = json.loads(yeu_cau) if isinstance(yeu_cau, str) else (yeu_cau or {})
     db = items()
     tinh = y.get("tinh") or ""
-    loai = y.get("loai_giay") or "di_lam"  # the panel no longer asks: đi làm / đi học share one list
+    loai = "di_lam"  # the bot serves only work check-ups (đi làm, xin việc)
     giay = {DU_LIEU[loai]} if loai in DU_LIEU else None
     q_co_so = (y.get("q_co_so") or "").strip()
     dat, tg, dm = (str(y.get(k, "false")).lower() == "true" for k in ("muon_dat_lich", "hoi_thoi_gian", "hoi_danh_muc"))
