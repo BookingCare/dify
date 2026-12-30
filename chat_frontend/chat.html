@@ -375,14 +375,15 @@ button{font-family:inherit}
   }
 
   // ---------- Khung chọn tiêu chí (thay form của Dify trong lời chào và câu trả lời) ----------
-  // Bot lái xe: hàng "Hạng bằng"; bot đi làm, đi học, visa: hàng "Loại giấy". Dòng gửi đi cùng dạng tin form Dify.
+  // Bot lái xe: hàng "Hạng bằng"; bot đi làm, đi học, visa: hàng "Giới tính" (lời chào cũ: "Loại giấy").
+  // Dòng gửi đi cùng dạng tin form Dify.
   var R = ["Hà Nội", "TP.HCM"];
   var KHUNG_LAI_XE = { lb: "Hạng bằng", L: ["Xe máy", "Ô tô cá nhân", "Hành nghề (xe tải, xe khách)"], def: 1,
     ph: "Ví dụ: đổi bằng B2", none: "Mọi hạng bằng",
     G: ["Dưới 500.000đ", "500.000đ – 1 triệu"], GM: ["Dưới 500k", "500k – 1 triệu"] };
-  var KHUNG_GIAY_KHAM = { lb: "Loại giấy", L: ["Đi làm", "Đi học", "Xin visa"], def: 0,
-    ph: "Ví dụ: visa đi Úc, con 10 tuổi nhập học", none: "Mọi loại giấy",
-    G: ["Dưới 500.000đ", "500.000đ – 1 triệu", "Trên 1 triệu"], GM: ["Dưới 500k", "500k – 1 triệu", "Trên 1 triệu"] };
+  var KHUNG_GIAY_KHAM = { lb: "Giới tính", L: ["Nam", "Nữ"], def: -1,
+    ph: "Ví dụ: xin visa đi Úc, con 10 tuổi nhập học", none: "Nam và nữ",
+    G: ["Dưới 1 triệu", "Trên 1 triệu"], GM: ["Dưới 1 triệu", "Trên 1 triệu"] };
   var MQ = window.matchMedia("(max-width:640px)");
   var ICON_CHECK = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>';
   var ICON_PLUS = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
@@ -506,7 +507,7 @@ button{font-family:inherit}
       if (w.button != null) x = buildButton(w);
       else if (!opt.active || opt.streaming) x = document.createTextNode("");
       else if (/Hạng/.test(w.form) && /Tìm gói/.test(w.form)) x = laiXeCard(true, KHUNG_LAI_XE);
-      else if (/Loại.giấy/.test(w.form) && /Tìm gói/.test(w.form)) x = laiXeCard(true, KHUNG_GIAY_KHAM);
+      else if (/Giới.tính|Loại.giấy/.test(w.form) && /Tìm gói/.test(w.form)) x = laiXeCard(true, KHUNG_GIAY_KHAM);
       else x = genericForm(w.form, true);
       spots[i].parentNode.replaceChild(x, spots[i]);
     }

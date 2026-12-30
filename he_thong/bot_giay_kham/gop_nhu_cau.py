@@ -4,18 +4,19 @@ Merges what the latest question says (Parameter Extractor outputs) into the need
 (conversation.nhu_cau, JSON) and builds yeu_cau, the request the next step sends to the Catalog (POST /giay_kham,
 he_thong/catalog/giay_kham.py). The same rules as the driving-licence bot (bot_lai_xe/gop_nhu_cau.py): a value the
 customer gives replaces the old one; a new price replaces both bounds; changing province drops the old area;
-changing document drops the visa country; bo_gia / bo_khu_vuc drop them. doi_nhu_cau: the conditions changed this turn.
+changing document drops the visa country; gender (Nam / Nữ) is kept like the rest; bo_gia / bo_khu_vuc drop them. doi_nhu_cau: the conditions changed this turn.
 """
 import json
 
 LOAI = {"đi làm": "di_lam", "di lam": "di_lam", "đi học": "di_hoc", "di hoc": "di_hoc", "visa": "visa",
         "xin visa": "visa", "work permit": "work_permit", "work_permit": "work_permit", "di_lam": "di_lam",
         "di_hoc": "di_hoc"}
+GIOI = {"nam": "nam", "nữ": "nu", "nu": "nu"}
 
 
 def main(truoc: str, tinh: str, khu_vuc: str, loai_giay: str, do_tuoi, nuoc: str, gia_toi_thieu, gia_toi_da, bo_gia,
          bo_khu_vuc, co_so: str, cau_hoi: str, tim_noi_kham, query: str, noi_khac=False, da_neu: str = "",
-         muon_dat_lich=False, hoi_thoi_gian=False, hoi_danh_muc=False) -> dict:
+         muon_dat_lich=False, hoi_thoi_gian=False, hoi_danh_muc=False, gioi_tinh: str = "") -> dict:
     try:
         nhu = json.loads(truoc or "{}")
     except ValueError:
@@ -39,6 +40,9 @@ def main(truoc: str, tinh: str, khu_vuc: str, loai_giay: str, do_tuoi, nuoc: str
     if (nuoc or "").strip():
         nhu["nuoc"] = nuoc.strip()
         nhu["loai_giay"] = "visa"
+    gioi = GIOI.get((gioi_tinh or "").strip().lower(), "")
+    if gioi:
+        nhu["gioi_tinh"] = gioi
     t = int(float(do_tuoi or 0))
     if 0 < t < 120:
         nhu["do_tuoi"] = t

@@ -4,7 +4,7 @@ Convert the team's 'Gói khám sức khỏe xin việc' sheet into du_lieu/giay_
 import csv, re, sys, unicodedata
 
 src, dst = sys.argv[1], sys.argv[2]
-COLS = "ma,chi_dung_cho,tinh,co_so,ten_goi,doi_tuong,danh_muc,luu_y,gia_tu,gia_den,gia_ghi,nguon_gia,dia_chi,dien_thoai,gio_lam_viec,link_nguon,do_tin_cay,ghi_chu,thoi_gian_kham".split(",")
+COLS = "ma,chi_dung_cho,tinh,co_so,ten_goi,doi_tuong,danh_muc,luu_y,gia_tu,gia_den,gia_ghi,nguon_gia,dia_chi,dien_thoai,gio_lam_viec,link_nguon,do_tin_cay,ghi_chu,thoi_gian_kham,gia_nam,gia_nu".split(",")
 TIN = {"Đã xác nhận từ pk": "cao", "Trang web chính thức mới cập nhật": "tb", "Đang hỏi": "thap"}
 NGUON = {"cao": "Phòng khám/bệnh viện xác nhận", "tb": "Trang web chính thức của cơ sở", "thap": ""}
 # corrections checked against the row's own address
@@ -71,6 +71,9 @@ for i, r in enumerate(rows, 1):
         "dia_chi": dia, "dien_thoai": sdt, "gio_lam_viec": gio, "link_nguon": r["Trang nguồn"],
         "do_tin_cay": tc, "ghi_chu": "",
         "thoi_gian_kham": r["Trả kết quả"],
+        # price for men / women: the sheet's own number; a range or a note (Hạnh Phúc) leaves it to gia_tu
+        "gia_nam": so(nam)[0] if len(so(nam)) == 1 else "",
+        "gia_nu": so(nu)[0] if so(nu) and (len(so(nu)) == 1 or "Nữ độc thân" in nu) else "",
     })
 
 with open(dst, "w", encoding="utf-8-sig", newline="") as f:

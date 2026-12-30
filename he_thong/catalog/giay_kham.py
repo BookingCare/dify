@@ -108,7 +108,9 @@ def tham_khao(sdt):
         gio = r.get("gio_lam_viec") or ""
         gio = "" if "chưa có" in gio.lower() else gio
         tc = r.get("do_tin_cay") or "thap"
-        lines = [header("THAM_KHAO", ma=r["ma"], gia=gia, tinh=r["tinh"], tin_cay=tc, dia_chi=r.get("dia_chi", "")),
+        theo_gt = {k: int(r[k]) for k in ("gia_nam", "gia_nu") if (r.get(k) or "").strip().isdigit()}
+        lines = [header("THAM_KHAO", ma=r["ma"], gia=gia, tinh=r["tinh"], tin_cay=tc, **theo_gt,
+                        dia_chi=" ".join((r.get("dia_chi") or "").split())),
                  f"Nơi khám sức khỏe {TEN_DU_LIEU[giay]} để THAM KHẢO (không có nút đặt lịch)",
                  f"Tên gói: {r.get('ten_goi', '')}", f"Nơi khám: {r.get('co_so', '')}", f"Địa chỉ: {r.get('dia_chi', '')}",
                  f"Tỉnh/thành: {r['tinh']}", f"Giá tham khảo: {price}",
@@ -206,7 +208,7 @@ def tra_cuu(yeu_cau):
     y = json.loads(yeu_cau) if isinstance(yeu_cau, str) else (yeu_cau or {})
     db = items()
     tinh = y.get("tinh") or ""
-    loai = y.get("loai_giay") or ""
+    loai = y.get("loai_giay") or "di_lam"  # the panel no longer asks: đi làm / đi học share one list
     giay = {DU_LIEU[loai]} if loai in DU_LIEU else None
     q_co_so = (y.get("q_co_so") or "").strip()
     dat, tg, dm = (str(y.get(k, "false")).lower() == "true" for k in ("muon_dat_lich", "hoi_thoi_gian", "hoi_danh_muc"))

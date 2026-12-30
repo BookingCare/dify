@@ -43,7 +43,7 @@ CLASSIFIER_INSTRUCTION = (
     "khẩu lao động, work permit (người nước ngoài làm việc tại Việt Nam): nơi khám, giá, giấy tờ, ảnh, mẫu giấy, xét "
     "nghiệm, thời hạn giấy, Thông tư 32 / 25; cả lời chào, lời cảm ơn, xin tư vấn / số điện thoại, câu trả lời ngắn cho "
     "điều trợ lý vừa hỏi (\"Hà Nội\", \"đi làm\", \"visa Úc\", \"dưới 500k\", tên một bệnh viện), tin nhắn từ bảng lựa "
-    "chọn (các dòng \"Khu vực: ...\", \"Loại giấy: ...\", \"Khoảng giá: ...\"), và câu nói chuyện tiếp (\"ok\", \"đặt "
+    "chọn (các dòng \"Khu vực: ...\", \"Giới tính: ...\", \"Khoảng giá: ...\"), và câu nói chuyện tiếp (\"ok\", \"đặt "
     "luôn\"). Câu hỏi chung về gói khám, nơi khám, giá mà không nói rõ mục đích khác MẶC ĐỊNH là chủ đề này. "
     "Chỉ chọn \"Khác\" khi khách NÊU RÕ việc khác: khám sức khỏe lái xe / bằng lái, khám tổng quát / định kỳ không vì "
     "giấy tờ, khám doanh nghiệp (cả công ty / đoàn), khám một bệnh hay chuyên khoa, hay chủ đề không liên quan sức khỏe.\n")
@@ -51,10 +51,10 @@ CLASSIFIER_INSTRUCTION = (
 EXTRACTOR_INSTRUCTION = (
     "Trích xuất nhu cầu khám sức khỏe đi làm, đi học, visa từ câu hỏi mới nhất của khách; đọc các lượt trước để hiểu câu "
     "trả lời ngắn.\n"
-    "Tin nhắn từ bảng lựa chọn có dạng các dòng \"Khu vực: ...\", \"Nơi ở: ...\", \"Loại giấy: ...\", \"Nhu cầu: ...\", "
-    "\"Khoảng giá: ...\", \"Giá: ...\" (dòng thiếu là khách không chọn): Khu vực -> tinh (\"TP.HCM\" -> \"Thành phố Hồ Chí "
-    "Minh\"); Nơi ở -> khu_vuc (hoặc tinh nếu là tên tỉnh); Loại giấy -> loai_giay; Nhu cầu (nếu có) đọc như câu khách "
-    "viết; Giá (nếu có) thay cho Khoảng giá; tim_noi_kham true.\n"
+    "Tin nhắn từ bảng lựa chọn có dạng các dòng \"Khu vực: ...\", \"Nơi ở: ...\", \"Giới tính: ...\", \"Nhu cầu: ...\", "
+    "\"Khoảng giá: ...\", \"Giá: ...\" (dòng thiếu là khách không chọn; bảng cũ có thể có \"Loại giấy: ...\"): Khu vực -> "
+    "tinh (\"TP.HCM\" -> \"Thành phố Hồ Chí Minh\"); Nơi ở -> khu_vuc (hoặc tinh nếu là tên tỉnh); Giới tính -> gioi_tinh; "
+    "Loại giấy -> loai_giay; Nhu cầu (nếu có) đọc như câu khách viết; Giá (nếu có) thay cho Khoảng giá; tim_noi_kham true.\n"
     "NHU CẦU ĐÃ BIẾT (hệ thống tự giữ): {{#conversation.nhu_cau#}}\n"
     "Chỉ điền trường mà câu mới nhất nêu mới hoặc đổi; điều đã biết mà khách không nhắc lại thì để trống / 0.\n"
     + CLASSIFIER_INSTRUCTION +
@@ -65,14 +65,17 @@ EXTRACTOR_INSTRUCTION = (
     "- loai_giay: \"Đi làm\" (đi làm, xin việc, hồ sơ xin việc, tuyển dụng, khám định kỳ cá nhân để nộp công ty), \"Đi học\" "
     "(đi học, nhập học, thi đại học, học sinh, sinh viên trong nước), \"Visa\" (xin visa, định cư, du học nước ngoài, "
     "xuất khẩu lao động, đi Nhật / Hàn / Úc...), \"Work permit\" (người nước ngoài xin giấy phép lao động ở Việt Nam).\n"
+    "- gioi_tinh: \"Nam\" hoặc \"Nữ\": giới tính người đi khám khi khách nêu (\"mình là nữ\", \"cho chồng mình\" -> Nam, "
+    "\"giá cho nữ\" -> Nữ); để trống nếu không nói.\n"
     "- do_tuoi: tuổi của người đi khám khi khách nêu (\"con mình 10 tuổi\" -> 10, \"học lớp 1\" -> 6), 0 nếu không nói.\n"
     "- nuoc: nước xin visa / du học / đi làm, chép tên tiếng Việt (\"Mỹ\", \"Úc\", \"Canada\", \"Hàn Quốc\", \"Nhật\").\n"
-    "- gia_toi_thieu, gia_toi_da (đồng): \"Dưới 500.000đ\", \"dưới 500k\" -> 0 và 500000; \"500.000đ – 1 triệu\" -> "
+    "- gia_toi_thieu, gia_toi_da (đồng): \"Dưới 1 triệu\" -> 0 và 1000000; \"Dưới 500.000đ\", \"dưới 500k\" -> 0 và "
+    "500000; \"500.000đ – 1 triệu\" -> "
     "500000 và 1000000; \"Trên 1 triệu\" -> 1000000 và 0; \"khoảng 500k\" -> 400000 và 600000; \"rẻ\" (không nêu số) -> "
     "0 và 500000.\n"
     "- bo_gia: true khi khách nói giá nào cũng được. bo_khu_vuc: true khi khách muốn tìm ở khu vực khác / chỗ nào cũng được.\n"
     "- co_so: tên bệnh viện / phòng khám khách hỏi, chép nguyên văn; \"\" nếu không.\n"
-    "- tim_noi_kham: true khi khách hỏi khám ở đâu, giá, gợi ý nơi khám, hỏi một cơ sở, trả lời khu vực / loại giấy / "
+    "- tim_noi_kham: true khi khách hỏi khám ở đâu, giá, gợi ý nơi khám, hỏi một cơ sở, trả lời khu vực / giới tính / loại giấy / "
     "khoảng giá, hoặc muốn đặt lịch; false khi chỉ hỏi quy định, giấy tờ, thời hạn, xét nghiệm.\n"
     "- noi_khac: true khi khách hỏi còn nơi khác, bên khác ngoài các nơi trợ lý vừa nêu.\n"
     "- muon_dat_lich: true khi khách muốn đặt lịch, đăng ký khám ngay (\"đặt lịch\", \"đặt luôn\", \"đặt gói đầu tiên\"); "
@@ -90,6 +93,7 @@ PARAMS = [
     ("tinh", "string", "Tỉnh/thành khách muốn khám", None),
     ("khu_vuc", "string", "Phường / quận khách muốn khám", None),
     ("loai_giay", "select", "Loại giấy khám khách cần", ["Đi làm", "Đi học", "Visa", "Work permit"]),
+    ("gioi_tinh", "select", "Giới tính người đi khám", ["Nam", "Nữ"]),
     ("do_tuoi", "number", "Tuổi người đi khám, 0 nếu không nói", None),
     ("nuoc", "string", "Nước xin visa / du học / đi làm", None),
     ("gia_toi_thieu", "number", "Giá thấp nhất khách muốn (đồng), 0 nếu không nói", None),
@@ -132,7 +136,7 @@ def main():
         {**node("tu_choi", 930, {"type": "answer", "title": "Từ chối", "desc": "", "answer": TU_CHOI, "variables": []}),
          "position": {"x": 930, "y": 520}, "positionAbsolute": {"x": 930, "y": 520}},
         node("hieu", 330, {
-            "type": "parameter-extractor", "title": "Hiểu nhu cầu", "desc": "Tỉnh, khu vực, loại giấy, tuổi, nước, giá",
+            "type": "parameter-extractor", "title": "Hiểu nhu cầu", "desc": "Tỉnh, khu vực, giới tính, loại giấy, tuổi, nước, giá",
             "query": ["sys", "query"], "model": model(0, 2000, effort="low"), "memory": memory(window=6),
             "reasoning_mode": "function_call", "instruction": EXTRACTOR_INSTRUCTION, "vision": {"enabled": False},
             "parameters": [{"name": n, "type": t, "description": d, "required": False, **({"options": o} if o else {})}

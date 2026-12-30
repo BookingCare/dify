@@ -43,7 +43,8 @@ def parse(records):
         head = dict(kv.split("=", 1) for kv in m.group(2).split(" | ") if "=" in kv)
         out.append({"loai": m.group(1), "ma": head.get("ma", ""), "gia": int(head.get("gia") or 0),
                     "tinh": head.get("tinh", ""), "dia_chi": head.get("dia_chi", ""),
-                    "tin_cay": head.get("tin_cay", "cao"), "text": text.split("\n", 1)[1] if "\n" in text else ""})
+                    "tin_cay": head.get("tin_cay", "cao"), "head": head,
+                    "text": text.split("\n", 1)[1] if "\n" in text else ""})
     return out
 
 

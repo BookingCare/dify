@@ -2,11 +2,14 @@
 
 The same blocks as the driving-licence bot (lai_xe_chon.py, whose helpers it reuses), with the customer's document
 (đi làm, đi học, visa, work permit), age and visa country in place of the licence class:
-  noi_kham: the places that meet every condition chosen, bookable packages first, then reference places, each group
-            sorted by (in the customer's area, how reliable, a known price before none), one package per facility, at
-            most MAX_NOI places, after the exact first sentence of the answer; when nothing fits, which condition
-            cannot be met; or a line telling the answer step to ask for the province / document (the choice panel
-            FORM follows the answer).
+  noi_kham: the places that meet every condition chosen (province, gender, price, age, visa country): bookable
+            packages first, then reference places by how they were checked (confirmed by the facility, then its
+            official website, then the rest), then in the customer's area, then a known price before none; one package
+            per facility, at most MAX_NOI places, after the exact first sentence of the answer. The customer's gender
+            picks the price compared and shown (a reference package's gia_nam / gia_nu) and leaves out booked packages
+            for the other gender. When nothing fits, which condition cannot be met; or a line telling the answer step
+            to ask for the province (the choice panel FORM follows the answer). No document chosen means đi làm /
+            đi học.
             Booking, "how long does it take" and "what is examined" get the blocks of lai_xe_chon.py.
   quy_dinh: the general notes of the document and the regulation chunks.
 """
@@ -19,6 +22,7 @@ from lai_xe_chon import (TIN_CAY, dong, khoang_gia, khoi_danh_muc, khoi_dat_lich
 MAX_NOI = 5
 # the customer's document, as the chatflow's "Gộp nhu cầu" step writes it -> how the answer names it
 LOAI = {"di_lam": "đi làm", "di_hoc": "đi học", "visa": "visa", "work_permit": "Work Permit"}
+GIOI = {"nam": "nam", "nu": "nữ"}
 # visa countries: the words a package names a country with (normalized)
 NUOC = {"my": ["my", "hoa ky", "usa", "us"], "uc": ["uc", "australia"], "canada": ["canada"],
         "new zealand": ["new zealand", "nz"], "anh": ["anh", "uk", "vuong quoc anh"], "han quoc": ["han quoc", "han", "korea"],
@@ -60,6 +64,7 @@ def main(nhu_cau: str, tim_noi_kham: str, dat_lich: list, tham_khao: list, theo_
     nhu = json.loads(nhu_cau or "{}")
     tinh, kv, co_so = nhu.get("tinh", ""), nhu.get("khu_vuc", ""), nhu.get("co_so", "")
     loai, tuoi, nuoc = nhu.get("loai_giay", ""), int(nhu.get("do_tuoi") or 0), ten_nuoc(nhu.get("nuoc", ""))
+    gioi = nhu.get("gioi_tinh", "") if nhu.get("gioi_tinh") in GIOI else ""
     lo, hi = nhu.get("gia_toi_thieu") or 0, nhu.get("gia_toi_da") or 0
     kv_n = norm(kv)
     if loai != "visa":
@@ -77,13 +82,24 @@ def main(nhu_cau: str, tim_noi_kham: str, dat_lich: list, tham_khao: list, theo_
     def hop_nuoc(it):
         return not nuoc or hop_nuoc_goi(it, nuoc)
 
-    def hop_gia(it):
-        return not (lo or hi) or (it["gia"] and it["gia"] >= lo and (not hi or it["gia"] <= hi))
+    def gia(it):  # the price for the customer's gender when the package states it, else its lowest price
+        return gia_gt(it) or it["gia"]
 
-    def key(it):  # in the customer's area first, then (asked for a quick place) a known duration, bookable before
-        # reference, how reliable, a known price before none; otherwise the sheet's order
-        return (not o_khu_vuc(it), hoi_thoi_gian and not dong(it, "Thời gian khám"), it["loai"] != "DAT_LICH",
-                TIN_CAY.get(it["tin_cay"], 2), it["gia"] == 0)
+    def gia_gt(it):  # the price the package states for the customer's gender, 0 if none
+        return int((it.get("head") or {}).get("gia_" + gioi) or 0) if gioi else 0
+
+    def hop_gioi(it):  # a booked package for the other gender only
+        d = norm(dong(it, "Dành cho"))
+        return not gioi or not d or d == norm(GIOI[gioi])
+
+    def hop_gia(it):
+        g = gia(it)
+        return not (lo or hi) or (g and g >= lo and (not hi or g <= hi))
+
+    def key(it):  # (asked for a quick place) a known duration first, then bookable before reference, how the
+        # reference place was checked, in the customer's area, a known price before none; otherwise the sheet's order
+        return (hoi_thoi_gian and not dong(it, "Thời gian khám"), it["loai"] != "DAT_LICH",
+                TIN_CAY.get(it["tin_cay"], 2), not o_khu_vuc(it), it["gia"] == 0)
 
     named = []
     if co_so:
@@ -106,7 +122,7 @@ def main(nhu_cau: str, tim_noi_kham: str, dat_lich: list, tham_khao: list, theo_
         chosen = [x for x in unique(named) or vua_xem if x["loai"] == "DAT_LICH"][:MAX_NOI]
         ghi = ""
         if not chosen and (tinh or named):
-            goi = sorted((x for x in parse(dat_lich) if hop_tuoi(x) and hop_nuoc(x)), key=key)
+            goi = sorted((x for x in parse(dat_lich) if hop_tuoi(x) and hop_nuoc(x) and hop_gioi(x)), key=key)
             chosen = mot_goi_moi_noi([x for x in goi if hop_gia(x)] or goi)[:MAX_NOI]
             if chosen and co_so:
                 ghi += f"Khách nêu nơi khám: {co_so}. Các gói dưới đây là ở NƠI KHÁC: nói rõ điều này.\n"
@@ -132,7 +148,7 @@ def main(nhu_cau: str, tim_noi_kham: str, dat_lich: list, tham_khao: list, theo_
 
     if named:
         notes.append(f"Khách hỏi về cơ sở: {co_so}. Các gói của cơ sở này đứng đầu danh sách.")
-    thieu = [t for t, v in (("TỈNH/THÀNH", tinh), ("LOẠI GIẤY KHÁM", loai)) if not v]
+    thieu = [] if tinh else ["TỈNH/THÀNH"]
     if thieu and not named:
         noi = f"CHƯA BIẾT {' VÀ '.join(thieu)}: theo mục 2 (bảng lựa chọn được thêm tự động sau câu trả lời)."
         form = FORM
@@ -140,7 +156,7 @@ def main(nhu_cau: str, tim_noi_kham: str, dat_lich: list, tham_khao: list, theo_
         noi = "(Lượt này khách không hỏi nơi khám: không liệt kê nơi khám.)"
     else:
         all_ = unique(parse(dat_lich) + parse(tham_khao))
-        places = sorted([x for x in all_ if hop_tuoi(x) and hop_nuoc(x) and hop_gia(x)], key=key)
+        places = sorted([x for x in all_ if hop_tuoi(x) and hop_nuoc(x) and hop_gioi(x) and hop_gia(x)], key=key)
         pool = unique(named) if named and not khac else mot_goi_moi_noi(unique(named + places))
         if khac:
             da_thay = {ten_noi(x) for x in all_ + named if x["ma"] in shown_before}
@@ -151,13 +167,13 @@ def main(nhu_cau: str, tim_noi_kham: str, dat_lich: list, tham_khao: list, theo_
                          "(theo mục 4: gợi ý khách nới điều kiện).")
         chosen = pool[:MAX_NOI]
         noi_o = "TP.HCM" if tinh == "Thành phố Hồ Chí Minh" else tinh
-        ten_loai = LOAI.get(loai, "")
+        ten_loai = LOAI.get(loai, "đi làm, đi học")
         dk = ("visa " + nhu.get("nuoc", "").strip() if nuoc else ten_loai).strip()
-        dk_tuoi = f"cho người {tuoi} tuổi" if tuoi else ""
+        dk_tuoi = (f"cho người {tuoi} tuổi" if tuoi else "") + (" cho " + GIOI[gioi] if gioi else "")
         dk_gia = khoang_gia(lo, hi)
         if kv and all_:
             notes.append(f"Khu vực khách muốn: {kv}. "
-                         + ("Có nơi ngay tại khu vực này (đứng đầu)." if any(o_khu_vuc(x) for x in chosen)
+                         + ("Có nơi ngay tại khu vực này (ghi rõ ở từng nơi)." if any(o_khu_vuc(x) for x in chosen)
                             else f"Không có nơi nào ngay tại {kv}: các nơi dưới đây cùng tỉnh/thành, nêu rõ địa chỉ."))
         if loai == "visa" and not nuoc:
             notes.append("Khách CHƯA nêu nước xin visa: sau danh sách hỏi khách xin visa nước nào (mỗi nước có quy định "
@@ -167,8 +183,9 @@ def main(nhu_cau: str, tim_noi_kham: str, dat_lich: list, tham_khao: list, theo_
                    + (f" ở {noi_o}" if tinh and tinh != "khác" else " ở tỉnh/thành khách nêu")
                    + (f", khu vực {kv}" if kv else "") + ". Theo mục 4.")
         elif not chosen and not khac:
-            noi = "KHÔNG CÓ GÓI THỎA ĐIỀU KIỆN: " + khong_dat(all_, hop_tuoi, hop_nuoc, hop_gia, noi_o, dk_tuoi,
-                                                             nhu.get("nuoc", ""), dk_gia) + " Theo mục 4."
+            noi = "KHÔNG CÓ GÓI THỎA ĐIỀU KIỆN: " + khong_dat(
+                [x for x in all_ if hop_gioi(x)], hop_tuoi, hop_nuoc, hop_gia, noi_o, dk_tuoi, nhu.get("nuoc", ""),
+                dk_gia, gia) + " Theo mục 4."
         elif chosen:
             for i, it in enumerate(chosen, 1):
                 kind = "GÓI ĐẶT LỊCH ĐƯỢC (có nút đặt lịch)" if it["loai"] == "DAT_LICH" else "NƠI THAM KHẢO (không có nút)"
@@ -176,10 +193,11 @@ def main(nhu_cau: str, tim_noi_kham: str, dat_lich: list, tham_khao: list, theo_
                          else f" – KHÔNG ở {kv}, ở khu vực khác cùng tỉnh/thành (nói rõ khi giới thiệu)")
                 chua_xn = (" – THÔNG TIN CHƯA ĐƯỢC XÁC NHẬN (thêm dòng lưu ý theo mục 3)"
                            if it["loai"] == "THAM_KHAO" and it["tin_cay"] == "thap" else "")
-                lines.append(f"--- {i}. {kind}{where}{chua_xn}\n{it['text']}")
+                g = gia_gt(it)
+                gia_kh = (f"\nGIÁ CHO KHÁCH ({GIOI[gioi]}): {g:,}đ".replace(",", ".") if g else "")
+                lines.append(f"--- {i}. {kind}{where}{chua_xn}\n{it['text']}{gia_kh}")
             mo_dau = ("Gói khám sức khỏe " + (dk or "") + (f" {dk_tuoi}" if dk_tuoi else "")
                       + (f" ở {noi_o}" if not named and tinh != "khác" else "") + (f", {dk_gia}" if dk_gia else "")
-                      + (f", ưu tiên nơi ở {kv}" if kv and any(o_khu_vuc(x) for x in chosen) else "")
                       + (" (gói đặt lịch được qua BookingCare trước)" if len({x["loai"] for x in chosen}) == 2
                          and chosen[0]["loai"] == "DAT_LICH" else "") + ":")
             noi = ("Các nơi dưới đây là kết quả tìm của lượt này; nơi đã nêu ở lượt trước mà không có ở đây vẫn đúng, "
@@ -197,7 +215,7 @@ def main(nhu_cau: str, tim_noi_kham: str, dat_lich: list, tham_khao: list, theo_
             "quy_dinh": "\n\n".join(qd) or "(không tìm thấy)", "form": form}
 
 
-def khong_dat(all_, hop_tuoi, hop_nuoc, hop_gia, noi_o, dk_tuoi, nuoc, dk_gia):
+def khong_dat(all_, hop_tuoi, hop_nuoc, hop_gia, noi_o, dk_tuoi, nuoc, dk_gia, gia=lambda x: x["gia"]):
     """Which condition no package meets, and what loosening would find."""
     if nuoc and not any(hop_nuoc(x) for x in all_):
         return (f"ở {noi_o} chưa có gói nào ghi rõ khám visa {nuoc} (khám visa phải làm ở nơi đại sứ quán chỉ định). "
@@ -205,16 +223,17 @@ def khong_dat(all_, hop_tuoi, hop_nuoc, hop_gia, noi_o, dk_tuoi, nuoc, dk_gia):
     if dk_tuoi and not any(hop_tuoi(x) for x in all_):
         return f"ở {noi_o} chưa có gói nào {dk_tuoi}. Không gợi ý nới điều kiện: kết thúc bằng KHỐI LIÊN HỆ."
     fit = [x for x in all_ if hop_tuoi(x) and hop_nuoc(x)]
-    gia = sorted(x["gia"] for x in fit if x["gia"])
-    return (f"ở {noi_o} không có gói nào có giá {dk_gia}. Gói ở đây có giá "
-            + (f"từ {gia[0]:,}đ đến {gia[-1]:,}đ".replace(",", ".") if gia else "chưa rõ") + ". Gợi ý khách nới khoảng giá.")
+    gias = sorted(gia(x) for x in fit if gia(x))
+    return (f"ở {noi_o} không có gói nào {dk_tuoi + ' ' if dk_tuoi else ''}có giá {dk_gia}. Gói ở đây có giá "
+            + (f"từ {gias[0]:,}đ đến {gias[-1]:,}đ".replace(",", ".") if gias else "chưa rõ")
+            + ". Gợi ý khách nới khoảng giá.")
 
 
-# The choice panel, shown in the opening message and after an answer while the province or document is not known: the
-# chat page draws it as chips (chat_frontend/chat.html, "Loại giấy") and sends the choices as the customer's next
-# message, one line per field, "<field name>: <value>". U+FFA0 stands for the space Dify forbids in field names.
+# The choice panel, shown in the opening message and after an answer while the province is not known: the chat page
+# draws it as chips (chat_frontend/chat.html, "Giới tính") and sends the choices as the customer's next message, one line
+# per field, "<field name>: <value>". U+FFA0 stands for the space Dify forbids in field names.
 SPACE = "\uffa0"
-TEN_O = {k: k.replace(" ", SPACE) for k in ("Khu vực", "Nơi ở", "Loại giấy", "Nhu cầu", "Khoảng giá", "Giá")}
+TEN_O = {k: k.replace(" ", SPACE) for k in ("Khu vực", "Nơi ở", "Giới tính", "Nhu cầu", "Khoảng giá", "Giá")}
 FORM = """
 
 <form data-format="text">
@@ -222,12 +241,12 @@ FORM = """
 <input type="select" name="{Khu vực}" data-options='["Hà Nội", "TP.HCM", "Tỉnh khác"]' />
 <label for="{Nơi ở}">Quận / phường bạn ở, hoặc tên tỉnh nếu chọn Tỉnh khác (không bắt buộc)</label>
 <input type="text" name="{Nơi ở}" placeholder="Ví dụ: Cầu Giấy" />
-<label for="{Loại giấy}">Loại giấy khám</label>
-<input type="select" name="{Loại giấy}" data-options='["Đi làm", "Đi học", "Xin visa"]' />
+<label for="{Giới tính}">Giới tính</label>
+<input type="select" name="{Giới tính}" data-options='["Nam", "Nữ"]' />
 <label for="{Nhu cầu}">Hoặc nhập nhu cầu</label>
-<input type="text" name="{Nhu cầu}" placeholder="Ví dụ: visa đi Úc, con 10 tuổi nhập học" />
+<input type="text" name="{Nhu cầu}" placeholder="Ví dụ: xin visa đi Úc, con 10 tuổi nhập học" />
 <label for="{Khoảng giá}">Khoảng giá (không bắt buộc)</label>
-<input type="select" name="{Khoảng giá}" data-options='["Dưới 500.000đ", "500.000đ – 1 triệu", "Trên 1 triệu"]' />
+<input type="select" name="{Khoảng giá}" data-options='["Dưới 1 triệu", "Trên 1 triệu"]' />
 <label for="{Giá}">Hoặc nhập giá</label>
 <input type="text" name="{Giá}" placeholder="Ví dụ: dưới 300k" />
 <button data-size="small" data-variant="primary">Tìm gói</button>

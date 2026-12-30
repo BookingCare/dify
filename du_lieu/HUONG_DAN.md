@@ -175,6 +175,8 @@ Dữ liệu tham khảo về khám sức khỏe lái xe ở các cơ sở Bookin
   - `doi_tuong`: ai khám được. Chatbot lọc theo các cụm sau: `từ đủ 18 tuổi trở lên` / `người lớn` (khách dưới 18 tuổi không thấy gói này), `dưới 18 tuổi` / `trẻ em` / `học sinh` (khách từ 18 tuổi không thấy). Gói visa ghi rõ nước (`Visa Úc, New Zealand`) hoặc `mọi nước`; gói visa không ghi nước nào sẽ không hiện khi khách nêu nước.
   - `luu_y`: như lái xe, phần `GIẤY TỜ: ...` là lưu ý chung của loại giấy, phần `RIÊNG CƠ SỞ: ...` là của nơi đó.
   - `do_tin_cay`: `cao`, `tb`, `thap`. `thap` thì chatbot dặn khách gọi cơ sở kiểm tra trước.
+  - `gia_nam`, `gia_nu`: giá cho nam / cho nữ (số, đồng), chỉ có ở file này. Khách chọn giới tính thì chatbot lọc khoảng giá và báo giá theo cột này; để trống thì dùng `gia_tu`.
+  - Thứ tự gợi ý: gói đặt lịch được (`goi/goi.csv`) trước, rồi nơi tham khảo theo `do_tin_cay` (`cao` = đã xác nhận với phòng khám, `tb` = trang web chính thức, `thap` = còn lại), rồi nơi ở đúng khu vực khách chọn.
 - Gói đặt lịch được vẫn ở `goi/goi.csv` với `muc_dich` `di_lam_di_hoc`, `visa` hoặc `work_permit`.
 - Quy định lấy từ `kien_thuc/giay_to/di_lam_di_hoc.md`, `visa.md`, `work_permit.md` và `kien_thuc/doanh_nghiep/danh_muc_tt25.md`. `visa.md` và `work_permit.md` còn trống: mục nào trống thì chatbot nói chưa có thông tin và đưa khối liên hệ.
 
