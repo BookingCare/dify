@@ -17,7 +17,7 @@ GK001,di_lam_di_hoc,Hà Nội,Phòng khám Đa khoa 5 Sao Hà Nội,Khám sức 
 - Xét nghiệm chức năng gan: SGOT (AST)
 - Xét nghiệm chức năng gan: SGPT (ALT)
 - Xét nghiệm chức năng thận: Ure
-- Xét nghiệm chức năng thận: Creatinine",,450000,,,Phòng khám/bệnh viện xác nhận,"288 Hồ Tùng Mậu, Phú Diễn, Hà Nội",19001271,Thứ 2 - CN: 7:30-17:00,https://phongkham5sao.vn/dich-vu-y-te/goi-kham-suc-khoe-xin-viec/,cao,Loại cơ sở: Phòng khám tư,
+- Xét nghiệm chức năng thận: Creatinine",,450000,,,Phòng khám/bệnh viện xác nhận,"288 Hồ Tùng Mậu, Phú Diễn, Hà Nội",19001271,Thứ 2 - CN: 7:30-17:00,https://phongkham5sao.vn/dich-vu-y-te/goi-kham-suc-khoe-xin-viec/,cao,,
 GK002,di_lam_di_hoc,Hà Nội,Phòng khám Đa khoa Việt Hàn,Khám sức khỏe TT25 từ đủ 18 tuổi,"Người từ đủ 18 tuổi trở lên (Mẫu số 03, Thông tư 25): đi làm, xin việc, đi học","1. Khám lâm sàng
 - Đo chỉ số sinh tồn: Chiều cao, cân nặng, BMI, huyết áp, mạch
 - Khám Nội tổng quát: Hệ tuần hoàn, hô hấp, tiêu hóa, tiết niệu
@@ -44,7 +44,7 @@ Bước 3: Thực hiện khám: Đi qua các phòng khám chuyên khoa, lấy m�
 Bước 4: Nhận kết luận & Trả kết quả: Bác sĩ trưởng đoàn kết luận phân loại sức khỏe, đóng dấu chính thức. Khách hàng nhận kết quả trực tiếp hoặc đăng ký chuyển phát nhanh tận nơi.",600000,,,Trang web chính thức của cơ sở,"499 Trần Khát Chân, P. Bạch Mai, Hà Nội",0399613577,"Thứ 2 — Thứ 7:
 Sáng: 08:00 – 12:00
 Chiều: 13:15 – 17:00
-Chủ nhật & Ngày lễ: Nghỉ",https://pkviethan.com/kham-suc-khoe-thong-tu-25-tai-ha-noi/,tb,Loại cơ sở: Phòng khám tư,Buổi khám khoảng 45-60 phút
+Chủ nhật & Ngày lễ: Nghỉ",https://pkviethan.com/kham-suc-khoe-thong-tu-25-tai-ha-noi/,tb,,Buổi khám khoảng 45-60 phút
 GK003,di_lam_di_hoc,Hà Nội,Bệnh viện Đa khoa Quốc tế Thu Cúc,Gói khám - Khám sức khỏe cấp giấy chứng nhận cho người lao động Việt Nam,"Người từ đủ 18 tuổi trở lên (Mẫu số 03, Thông tư 25): đi làm, xin việc, đi học","1. Khám lâm sàng
 - Khám Nội tổng quát
 - Khám chuyên khoa Tai – Mũi – Họng
@@ -62,7 +62,7 @@ GK003,di_lam_di_hoc,Hà Nội,Bệnh viện Đa khoa Quốc tế Thu Cúc,Gói k
 - Định lượng Ure máu
 - Định lượng Creatinin máu
 - Xét nghiệm chức năng gan: AST (GOT)
-- Xét nghiệm chức năng gan: ALT (GPT)",RIÊNG CƠ SỞ: Nhịn ăn khi qua khám,1230000,1294000,Nam: 1.230.000; nữ: 1.294.000,Phòng khám/bệnh viện xác nhận,"286 Thụy Khuê, P. Tây Hồ, Hà Nội",1900558892,Thứ 2 - Chủ nhật: 8:00 - 17h:00,https://benhvienthucuc.vn/song-khoe/kham-suc-khoe/gia-kham-suc-khoe-xin-viec-bao-nhieu,cao,Loại cơ sở: Bệnh viện tư,
+- Xét nghiệm chức năng gan: ALT (GPT)",RIÊNG CƠ SỞ: Nhịn ăn khi qua khám,1230000,1294000,Nam: 1.230.000; nữ: 1.294.000,Phòng khám/bệnh viện xác nhận,"286 Thụy Khuê, P. Tây Hồ, Hà Nội",1900558892,Thứ 2 - Chủ nhật: 8:00 - 17h:00,https://benhvienthucuc.vn/song-khoe/kham-suc-khoe/gia-kham-suc-khoe-xin-viec-bao-nhieu,cao,,
 GK004,di_lam_di_hoc,Hà Nội,Phòng khám Đa khoa Thu Cúc TCI Đại Từ,Gói khám - Khám sức khỏe cấp giấy chứng nhận cho người lao động Việt Nam,"Người từ đủ 18 tuổi trở lên (Mẫu số 03, Thông tư 25): đi làm, xin việc, đi học","1. Khám lâm sàng
 - Khám Nội tổng quát
 - Khám chuyên khoa Tai – Mũi – Họng
@@ -80,7 +80,7 @@ GK004,di_lam_di_hoc,Hà Nội,Phòng khám Đa khoa Thu Cúc TCI Đại Từ,Gó
 - Định lượng Ure máu
 - Định lượng Creatinin máu
 - Xét nghiệm chức năng gan: AST (GOT)
-- Xét nghiệm chức năng gan: ALT (GPT)",RIÊNG CƠ SỞ: Nhịn ăn khi qua khám,1230000,1294000,Nam: 1.230.000; nữ: 1.294.000,Phòng khám/bệnh viện xác nhận,"32 Đại Từ, phường Định Công, Thành phố Hà Nội",1900558892,Thứ 2 - Chủ nhật: 8:00 - 17h:00,,cao,Loại cơ sở: Phòng khám tư,
+- Xét nghiệm chức năng gan: ALT (GPT)",RIÊNG CƠ SỞ: Nhịn ăn khi qua khám,1230000,1294000,Nam: 1.230.000; nữ: 1.294.000,Phòng khám/bệnh viện xác nhận,"32 Đại Từ, phường Định Công, Thành phố Hà Nội",1900558892,Thứ 2 - Chủ nhật: 8:00 - 17h:00,,cao,,
 GK005,di_lam_di_hoc,Hà Nội,Phòng khám ĐKQT Thu Cúc TCI Trần Duy Hưng,Gói khám - Khám sức khỏe cấp giấy chứng nhận cho người lao động Việt Nam,"Người từ đủ 18 tuổi trở lên (Mẫu số 03, Thông tư 25): đi làm, xin việc, đi học","1. Khám lâm sàng
 - Khám Nội tổng quát
 - Khám chuyên khoa Tai – Mũi – Họng
@@ -98,7 +98,7 @@ GK005,di_lam_di_hoc,Hà Nội,Phòng khám ĐKQT Thu Cúc TCI Trần Duy Hưng,G
 - Định lượng Ure máu
 - Định lượng Creatinin máu
 - Xét nghiệm chức năng gan: AST (GOT)
-- Xét nghiệm chức năng gan: ALT (GPT)",RIÊNG CƠ SỞ: Nhịn ăn khi qua khám,1230000,1294000,Nam: 1.230.000; nữ: 1.294.000,Phòng khám/bệnh viện xác nhận,"216 Trần Duy Hưng, phường Yên Hòa, Thành phố Hà Nội",1900558892,Thứ 2 - Chủ nhật: 8:00 - 17h:00,,cao,Loại cơ sở: Phòng khám tư,
+- Xét nghiệm chức năng gan: ALT (GPT)",RIÊNG CƠ SỞ: Nhịn ăn khi qua khám,1230000,1294000,Nam: 1.230.000; nữ: 1.294.000,Phòng khám/bệnh viện xác nhận,"216 Trần Duy Hưng, phường Yên Hòa, Thành phố Hà Nội",1900558892,Thứ 2 - Chủ nhật: 8:00 - 17h:00,,cao,,
 GK006,di_lam_di_hoc,Hà Nội,Bệnh viện Đa khoa Phương Đông,Khám sức khỏe đi làm,"Người từ đủ 18 tuổi trở lên (Mẫu số 03, Thông tư 25): đi làm, xin việc, đi học","Khám các chuyên khoa, X-quang ngực, điện tim, xét nghiệm máu, nước tiểu; nữ thêm sản phụ khoa
 1. Khám lâm sàng
 - Khám thể lực: Đo chiều cao, cân nặng, huyết áp
@@ -121,7 +121,7 @@ GK006,di_lam_di_hoc,Hà Nội,Bệnh viện Đa khoa Phương Đông,Khám sức
 - Tổng phân tích nước tiểu (bằng máy tự động) – 10 thông số","RIÊNG CƠ SỞ: Gói khám sức khỏe theo thông tư 25
 - Nam giá gốc 1.575.000 sau giảm 50% còn 787.500
 - Nữ giá gốc 1.775.000 sau giảm 50% còn 887.500
-Lưu ý: Nhịn ăn trước khi tới khám. Giá ưu đãi có thể thay đổi tuỳ theo thời gian thực tế. Vui lòng liên hệ với bệnh viện",1575000,1775000,"Nam: 1.575.000; nữ: 1.775.000; đang giảm 50%: nam còn 787.500, nữ còn 887.500 (giá ưu đãi có thể thay đổi, gọi bệnh viện xác nhận)",Phòng khám/bệnh viện xác nhận,"9 Phố Viên, Đông Ngạc, Hà Nội",19001806,Thứ 2-7 6:30-19:00; CN 6:30-16:30,https://benhvienphuongdong.vn/kham-suc-khoe-di-lam/,cao,Loại cơ sở: Bệnh viện tư,
+Lưu ý: Nhịn ăn trước khi tới khám. Giá ưu đãi có thể thay đổi tuỳ theo thời gian thực tế. Vui lòng liên hệ với bệnh viện",1575000,1775000,"Nam: 1.575.000; nữ: 1.775.000; đang giảm 50%: nam còn 787.500, nữ còn 887.500 (giá ưu đãi có thể thay đổi, gọi bệnh viện xác nhận)",Phòng khám/bệnh viện xác nhận,"9 Phố Viên, Đông Ngạc, Hà Nội",19001806,Thứ 2-7 6:30-19:00; CN 6:30-16:30,https://benhvienphuongdong.vn/kham-suc-khoe-di-lam/,cao,,
 GK007,di_lam_di_hoc,Hà Nội,Bệnh viện đa khoa Chương Mỹ,"Khám sức khỏe đi học, đi làm","Người từ đủ 18 tuổi trở lên (Mẫu số 03, Thông tư 25): đi làm, xin việc, đi học","1. Khám lâm sàng
 - Khám lâm sàng tổng quát (ảnh không thể hiện danh mục khám chi tiết)
 2. Chẩn đoán hình ảnh
@@ -133,7 +133,7 @@ GK007,di_lam_di_hoc,Hà Nội,Bệnh viện đa khoa Chương Mỹ,"Khám sức 
 - Định lượng Ure máu
 - Định lượng Creatinin máu
 - Xét nghiệm chức năng gan: AST (GOT)
-- Xét nghiệm chức năng gan: ALT (GPT)",,395691,,,Trang web chính thức của cơ sở,,,,https://benhviendakhoachuongmy.com/6231.html,tb,Loại cơ sở: Bệnh viện công,
+- Xét nghiệm chức năng gan: ALT (GPT)",,395691,,,Trang web chính thức của cơ sở,,,,https://benhviendakhoachuongmy.com/6231.html,tb,,
 GK008,di_lam_di_hoc,Thành phố Hồ Chí Minh,Phòng khám Đa khoa Hạnh Phúc,"Khám sức khỏe đi học, đi làm","Người từ đủ 18 tuổi trở lên (Mẫu số 03, Thông tư 25): đi làm, xin việc, đi học","DANH MỤC KHÁM THEO THÔNG TƯ 25/2026/TT-BYT BAO GỒM:
 Khám thể lực: Đo chiều cao, cân nặng, Huyết áp, Nhịp tim.
 
@@ -145,7 +145,7 @@ Xét nghiệm cơ bản: Công thức máu, Sinh hóa máu, Nước tiểu.
 
 Chẩn đoán hình ảnh: Chụp X-quang tim phổi thẳng.","RIÊNG CƠ SỞ: 1. Mang theo CCCD hoặc VNEID.
 2. Nhịn ăn sáng nếu thực hiện xét nghiệm máu (Liên hệ phòng khám để được tư vấn chi tiết!).",160000,375000,"Từ 160.000 - 375.000 VNĐ – Tùy theo gói khám và yêu cầu cụ thể.
-Liên hệ để được tư vấn chi tiết và ưu đãi!",Trang web chính thức của cơ sở,"420-422-424 Đường 3 Tháng 2, P. Hòa Hưng, TP.HCM",070.7998.070,Thứ 2-7: 7:30-20:00,https://hanhphucclinic.vn/dich-vu/kham-suc-khoe-di-lam/,tb,Loại cơ sở: Phòng khám tư,60-75 phút
+Liên hệ để được tư vấn chi tiết và ưu đãi!",Trang web chính thức của cơ sở,"420-422-424 Đường 3 Tháng 2, P. Hòa Hưng, TP.HCM",070.7998.070,Thứ 2-7: 7:30-20:00,https://hanhphucclinic.vn/dich-vu/kham-suc-khoe-di-lam/,tb,,60-75 phút
 GK009,di_lam_di_hoc,Thành phố Hồ Chí Minh,Phòng khám Hoàng Mỹ Sài Gòn,Gói khám chuẩn: Khám + Xét nghiệm Thông tư 25,"Người từ đủ 18 tuổi trở lên (Mẫu số 03, Thông tư 25): đi làm, xin việc, đi học","1. Khám lâm sàng
 - Nội khoa
 - Ngoại khoa
@@ -168,7 +168,7 @@ Hồ sơ cá nhân cần chuẩn bị
 
 Lưu ý trước khi thực hiện xét nghiệm
 - Một số xét nghiệm có thể cần nhịn ăn theo hướng dẫn. Người đang sử dụng thuốc nên thông báo với nhân viên y tế trước khi thực hiện.
-- Không nên tự ý ngừng thuốc đang sử dụng chỉ để chuẩn bị cho xét nghiệm. Nếu có yêu cầu đặc biệt, bác sĩ hoặc nhân viên y tế sẽ hướng dẫn cụ thể.",620000,,,Trang web chính thức của cơ sở,"50 Phan Huy Ích, P. Tân Sơn, TP.HCM",0903 933 011,Thứ 2 - CN: 7:00-17:00,https://hoangmysaigon.com/kham-suc-khoe-theo-thong-tu-252026tt-byt-o-dau-chi-phi-bao-nhieu,tb,Loại cơ sở: Phòng khám tư,"Thường 30-60 phút nếu khám trước 15:30, thứ 2-5"
+- Không nên tự ý ngừng thuốc đang sử dụng chỉ để chuẩn bị cho xét nghiệm. Nếu có yêu cầu đặc biệt, bác sĩ hoặc nhân viên y tế sẽ hướng dẫn cụ thể.",620000,,,Trang web chính thức của cơ sở,"50 Phan Huy Ích, P. Tân Sơn, TP.HCM",0903 933 011,Thứ 2 - CN: 7:00-17:00,https://hoangmysaigon.com/kham-suc-khoe-theo-thong-tu-252026tt-byt-o-dau-chi-phi-bao-nhieu,tb,,"Thường 30-60 phút nếu khám trước 15:30, thứ 2-5"
 GK010,di_lam_di_hoc,Thành phố Hồ Chí Minh,Phòng khám Đa khoa Thuận Kiều,Khám sức khỏe đi làm,"Người từ đủ 18 tuổi trở lên (Mẫu số 03, Thông tư 25): đi làm, xin việc, đi học","1. Khám lâm sàng
 - Khám thể lực: Đo mạch, huyết áp, chiều cao, cân nặng, đánh giá chỉ số BMI
 - Khám Nội khoa
@@ -189,10 +189,10 @@ GK010,di_lam_di_hoc,Thành phố Hồ Chí Minh,Phòng khám Đa khoa Thuận Ki
 - Xét nghiệm chức năng gan: SGOT (AST)
 - Xét nghiệm chức năng gan: SGPT (ALT)
 - Tổng phân tích nước tiểu bằng máy tự động
-- Vi nấm nhuộm soi (đối với nữ)",,750000,,,Phòng khám/bệnh viện xác nhận,"630 Nguyễn Chí Thanh, P. Minh Phụng, TP.HCM",0932 967 125,Thứ 2 - CN: 6:30-19:00,https://phongkhamthuankieu.vn/24/10/2026/giay-kham-suc-khoe-xin-viec-co-gia-tri-bao-lau-12400.html,cao,Loại cơ sở: Phòng khám tư,
-GK011,di_lam_di_hoc,Thành phố Hồ Chí Minh,Phòng khám Y Dược Sài Gòn,"Khám sức khỏe TT25, không X-quang","Người từ đủ 18 tuổi trở lên (Mẫu số 03, Thông tư 25): đi làm, xin việc, đi học",,,400000,420000,Nam: 400.000; nữ: 420.000,Trang web chính thức của cơ sở,,028 6285 2727,,https://benhvienyduocsaigon.com/bang-gia-dich-vu/,tb,Loại cơ sở: Phòng khám tư,
-GK012,di_lam_di_hoc,Thành phố Hồ Chí Minh,Phòng khám Y Dược Sài Gòn,"Khám sức khỏe TT25, có X-quang","Người từ đủ 18 tuổi trở lên (Mẫu số 03, Thông tư 25): đi làm, xin việc, đi học",,,470000,490000,Nam: 470.000; nữ: 490.000,Trang web chính thức của cơ sở,,028 6285 2727,,https://benhvienyduocsaigon.com/bang-gia-dich-vu/,tb,Loại cơ sở: Phòng khám tư,
-GK013,di_lam_di_hoc,Thành phố Hồ Chí Minh,Phòng khám Nhân Hậu,"Gói cơ bản TT25 cho người xin việc, đi học, đi làm","Người từ đủ 18 tuổi trở lên (Mẫu số 03, Thông tư 25): đi làm, xin việc, đi học",,,500000,600000,Nam: 500.000; nữ: 600.000,Trang web chính thức của cơ sở,"522-524-526 Nguyễn Chí Thanh, P. Diên Hồng, TP.HCM",0978 522 524,Trong tuần 6:00-20:00; CN 6:00-12:00,https://nhanhauclinic.com.vn/bang-gia/kham-tong-quat/,tb,Loại cơ sở: Phòng khám tư,
+- Vi nấm nhuộm soi (đối với nữ)",,750000,,,Phòng khám/bệnh viện xác nhận,"630 Nguyễn Chí Thanh, P. Minh Phụng, TP.HCM",0932 967 125,Thứ 2 - CN: 6:30-19:00,https://phongkhamthuankieu.vn/24/10/2026/giay-kham-suc-khoe-xin-viec-co-gia-tri-bao-lau-12400.html,cao,,
+GK011,di_lam_di_hoc,Thành phố Hồ Chí Minh,Phòng khám Y Dược Sài Gòn,"Khám sức khỏe TT25, không X-quang","Người từ đủ 18 tuổi trở lên (Mẫu số 03, Thông tư 25): đi làm, xin việc, đi học",,,400000,420000,Nam: 400.000; nữ: 420.000,Trang web chính thức của cơ sở,,028 6285 2727,,https://benhvienyduocsaigon.com/bang-gia-dich-vu/,tb,,
+GK012,di_lam_di_hoc,Thành phố Hồ Chí Minh,Phòng khám Y Dược Sài Gòn,"Khám sức khỏe TT25, có X-quang","Người từ đủ 18 tuổi trở lên (Mẫu số 03, Thông tư 25): đi làm, xin việc, đi học",,,470000,490000,Nam: 470.000; nữ: 490.000,Trang web chính thức của cơ sở,,028 6285 2727,,https://benhvienyduocsaigon.com/bang-gia-dich-vu/,tb,,
+GK013,di_lam_di_hoc,Thành phố Hồ Chí Minh,Phòng khám Nhân Hậu,"Gói cơ bản TT25 cho người xin việc, đi học, đi làm","Người từ đủ 18 tuổi trở lên (Mẫu số 03, Thông tư 25): đi làm, xin việc, đi học",,,500000,600000,Nam: 500.000; nữ: 600.000,Trang web chính thức của cơ sở,"522-524-526 Nguyễn Chí Thanh, P. Diên Hồng, TP.HCM",0978 522 524,Trong tuần 6:00-20:00; CN 6:00-12:00,https://nhanhauclinic.com.vn/bang-gia/kham-tong-quat/,tb,,
 GK014,di_lam_di_hoc,Thành phố Hồ Chí Minh,Saigon Medic,Gói khám sức khoẻ đi làm theo TT25,"Người từ đủ 18 tuổi trở lên (Mẫu số 03, Thông tư 25): đi làm, xin việc, đi học","- Khám thể lực: Đo mạch, huyết áp, chiều cao, cân nặng, đánh giá chỉ số BMI
 - Khám Nội khoa
 - Khám chuyên khoa Ngoại
@@ -211,7 +211,7 @@ GK014,di_lam_di_hoc,Thành phố Hồ Chí Minh,Saigon Medic,Gói khám sức kh
 - Thẻ bảo hiểm y tế (nếu có).
 - Ảnh thẻ: chỉ mang nếu nơi tuyển dụng yêu cầu giấy khám có dán ảnh; nhân viên Saigon Medic báo rõ khi đặt lịch.
 - Yêu cầu riêng của nơi tuyển dụng (nếu có): một số nơi đòi thêm mục khám, cần báo trước để được báo giá đúng.
-- Có cần nhịn ăn không? Hồ sơ đi làm có xét nghiệm đường máu, nên nhịn ăn 6–8 giờ trước khi lấy máu. Phần khám lâm sàng còn lại không yêu cầu nhịn ăn. Vì vậy nên đi khám buổi sáng.",653000,753000,Nam: 653.000; nữ: 753.000,Trang web chính thức của cơ sở,"305A Điện Biên Phủ, P. Xuân Hòa, TP.HCM",0973 721 739,Thứ 2-7: từ 7:00,https://saigonmedic.com/kien-thuc/kham-suc-khoe-di-lam-bao-nhieu-tien-can-mang-gi/,tb,Loại cơ sở: Phòng khám tư,Trong 24 giờ
+- Có cần nhịn ăn không? Hồ sơ đi làm có xét nghiệm đường máu, nên nhịn ăn 6–8 giờ trước khi lấy máu. Phần khám lâm sàng còn lại không yêu cầu nhịn ăn. Vì vậy nên đi khám buổi sáng.",653000,753000,Nam: 653.000; nữ: 753.000,Trang web chính thức của cơ sở,"305A Điện Biên Phủ, P. Xuân Hòa, TP.HCM",0973 721 739,Thứ 2-7: từ 7:00,https://saigonmedic.com/kien-thuc/kham-suc-khoe-di-lam-bao-nhieu-tien-can-mang-gi/,tb,,Trong 24 giờ
 GK015,di_lam_di_hoc,Thành phố Hồ Chí Minh,Phòng khám Đa khoa Đại Phước,"Khám sức khỏe tuyển dụng, xin việc","Người từ đủ 18 tuổi trở lên (Mẫu số 03, Thông tư 25): đi làm, xin việc, đi học","1. Khám lâm sàng
 - Khám Nội tổng hợp
 - Khám chuyên khoa Ngoại
@@ -229,12 +229,12 @@ GK015,di_lam_di_hoc,Thành phố Hồ Chí Minh,Phòng khám Đa khoa Đại Ph�
 - Định lượng Creatinine máu
 - Định lượng Ure máu
 - Định lượng Glucose máu
-- Tổng phân tích nước tiểu",,775000,825000,Nam: 775.000; nữ: 825.000,Trang web chính thức của cơ sở,"829-833 Đường 3 Tháng 2, P. Minh Phụng, TP.HCM",1900 599 941,Thứ 2-7: 6:00-20:00; CN 6:00-11:30,https://phongkhamdaiphuoc.vn/vn/goi-kham-cap-giay-kham-suc-khoe.html,tb,Loại cơ sở: Phòng khám tư,
+- Tổng phân tích nước tiểu",,775000,825000,Nam: 775.000; nữ: 825.000,Trang web chính thức của cơ sở,"829-833 Đường 3 Tháng 2, P. Minh Phụng, TP.HCM",1900 599 941,Thứ 2-7: 6:00-20:00; CN 6:00-11:30,https://phongkhamdaiphuoc.vn/vn/goi-kham-cap-giay-kham-suc-khoe.html,tb,,
 GK016,di_lam_di_hoc,Thành phố Hồ Chí Minh,Phòng khám Đa khoa Saigon Healthcare,Khám sức khỏe việc làm theo TT14,"Người từ đủ 18 tuổi trở lên (Mẫu số 03, Thông tư 25): đi làm, xin việc, đi học",Danh mục khám bao gồm các chuyên khoa theo quy định và xét nghiệm máu + xét nghiệm nước tiểu + Chụp XQ tim phổi.,"RIÊNG CƠ SỞ: Gói khám này chỉ thực hiện trong giờ hành chính từ thứ 2 đến thứ 7.
 Sáng 7h - trước  11h
 Chiều 13h - trước 16h
-Chi phí khám trên chỉ bao gồm 1 bộ hồ sơ, nếu mình có nhu cầu lấy nhiều hơn thì chi phí là 50.000/1 bộ.  Thời gian thực hiện các danh mục khám từ 1h - 1h30p tùy theo lượng khách tại phòng khám, thời gian trả kết quả tùy vào thời điểm lấy mẫu của khách hàng bên phòng khám sẽ hẹn giờ,  vui lòng nhịn ăn để thực hiện các xét nghiệm.",500000,520000,Nam: 500.000; nữ: 520.000,Phòng khám/bệnh viện xác nhận,"45 Thành Thái, P. Diên Hồng, TP.HCM",098 226 45 45,"Thứ 2-6: 7:00-11:30, 13:00-18:00; thứ 7: 7:00-11:30, 13:00-16:30",,cao,Loại cơ sở: Phòng khám tư,"Thời gian thực hiện các danh mục khám từ 1h - 1h30p tùy theo lượng khách tại phòng khám, thời gian trả kết quả tùy vào thời điểm lấy mẫu của khách hàng"
-GK017,di_lam_di_hoc,Thành phố Hồ Chí Minh,Bệnh viện Đa khoa Tâm Trí Sài Gòn,Khám sức khoẻ theo thông tư 25,"Người từ đủ 18 tuổi trở lên (Mẫu số 03, Thông tư 25): đi làm, xin việc, đi học",Khám lâm sàng và cận lâm sàng theo chuẩn thông tư 25,"RIÊNG CƠ SỞ: Để thuận tiện cho quý khách kịp hoàn thành phiếu khám sức khỏe, vui lòng đến từ thứ 2 tới thứ 7, buổi sáng từ 07h00 tới trước 10h00, chiều từ 12h30 tới trước 14h30. Chủ nhật bệnh viện không KSK ạ.",575000,600000,Nam: 575.000; nữ: 600.000,Phòng khám/bệnh viện xác nhận,"171/3 Đường Trường Chinh, Phường Đông Hưng Thuận, Thành phố Hồ Chí Minh",0974.508.479,Thứ 2 - Thứ 7: 7:00 - 17:00,,cao,Loại cơ sở: Bệnh viện tư,
+Chi phí khám trên chỉ bao gồm 1 bộ hồ sơ, nếu mình có nhu cầu lấy nhiều hơn thì chi phí là 50.000/1 bộ.  Thời gian thực hiện các danh mục khám từ 1h - 1h30p tùy theo lượng khách tại phòng khám, thời gian trả kết quả tùy vào thời điểm lấy mẫu của khách hàng bên phòng khám sẽ hẹn giờ,  vui lòng nhịn ăn để thực hiện các xét nghiệm.",500000,520000,Nam: 500.000; nữ: 520.000,Phòng khám/bệnh viện xác nhận,"45 Thành Thái, P. Diên Hồng, TP.HCM",098 226 45 45,"Thứ 2-6: 7:00-11:30, 13:00-18:00; thứ 7: 7:00-11:30, 13:00-16:30",,cao,,"Thời gian thực hiện các danh mục khám từ 1h - 1h30p tùy theo lượng khách tại phòng khám, thời gian trả kết quả tùy vào thời điểm lấy mẫu của khách hàng"
+GK017,di_lam_di_hoc,Thành phố Hồ Chí Minh,Bệnh viện Đa khoa Tâm Trí Sài Gòn,Khám sức khoẻ theo thông tư 25,"Người từ đủ 18 tuổi trở lên (Mẫu số 03, Thông tư 25): đi làm, xin việc, đi học",Khám lâm sàng và cận lâm sàng theo chuẩn thông tư 25,"RIÊNG CƠ SỞ: Để thuận tiện cho quý khách kịp hoàn thành phiếu khám sức khỏe, vui lòng đến từ thứ 2 tới thứ 7, buổi sáng từ 07h00 tới trước 10h00, chiều từ 12h30 tới trước 14h30. Chủ nhật bệnh viện không KSK ạ.",575000,600000,Nam: 575.000; nữ: 600.000,Phòng khám/bệnh viện xác nhận,"171/3 Đường Trường Chinh, Phường Đông Hưng Thuận, Thành phố Hồ Chí Minh",0974.508.479,Thứ 2 - Thứ 7: 7:00 - 17:00,,cao,,
 GK018,di_lam_di_hoc,Thành phố Hồ Chí Minh,Bệnh viện Đa khoa Việt Mỹ,Gói khám sức khỏe Thông tư 25,"Người từ đủ 18 tuổi trở lên (Mẫu số 03, Thông tư 25): đi làm, xin việc, đi học","1. Khám lâm sàng
 - Khám Nội tổng quát
 - Khám Ngoại tổng quát
@@ -260,15 +260,15 @@ GK018,di_lam_di_hoc,Thành phố Hồ Chí Minh,Bệnh viện Đa khoa Việt M�
 - Liên hệ bệnh viện trước để hỏi có cần nhịn ăn cho xét nghiệm đường huyết hay không. Không tự ý ngưng thuốc điều trị.
 - Thông báo nếu đang mang thai hoặc nghi ngờ mang thai trước khi chụp X-quang.
 - Nếu đăng ký gói nữ, hỏi trước cách chuẩn bị cho khám phụ khoa và báo cho nhân viên y tế nếu đang trong kỳ kinh.
-- Sau khi có kết quả, Quý khách nên trao đổi với bác sĩ về những chỉ số hoặc triệu chứng mình chưa rõ. Việc hoàn thiện giấy khám sức khỏe sẽ được bệnh viện hướng dẫn theo mục đích đã đăng ký và kết quả thăm khám thực tế.",750000,990000,Nam: 750.000; nữ: 990.000,Phòng khám/bệnh viện xác nhận,"655-657-659 Lạc Long Quân, P. Bảy Hiền, TP.HCM",1800 0027,Thứ 2-7: 7:30-17:00,https://vmh.vn/dich-vu/goi-kham-suc-khoe-thong-tu-25,cao,Loại cơ sở: Bệnh viện tư,
-GK019,di_lam_di_hoc,Hà Nội,Bệnh viện Đa khoa Hồng Ngọc - Yên Ninh,Khám sức khoẻ đi làm theo TT25,"Người từ đủ 18 tuổi trở lên (Mẫu số 03, Thông tư 25): đi làm, xin việc, đi học",,,,,,,"Số 55 Yên Ninh, phường Ba Đình, Hà Nội",024 3927 5568,Khám bệnh: 7h30 - 17h00 (Thứ 2 - Chủ nhật). Cấp cứu 24/7,,thap,Loại cơ sở: Bệnh viện tư,
-GK020,di_lam_di_hoc,Hà Nội,Bệnh viện Đa khoa Hồng Ngọc - Phúc Trường Minh,Khám sức khoẻ đi làm theo TT25,"Người từ đủ 18 tuổi trở lên (Mẫu số 03, Thông tư 25): đi làm, xin việc, đi học",,,,,,,"Số 8 Châu Văn Liêm, phường Từ Liêm, Hà Nội",024 7300 8866,Khám bệnh: 7h30 - 17h00 (Thứ 2 - Chủ nhật). Cấp cứu 24/7,,thap,Loại cơ sở: Bệnh viện tư,
+- Sau khi có kết quả, Quý khách nên trao đổi với bác sĩ về những chỉ số hoặc triệu chứng mình chưa rõ. Việc hoàn thiện giấy khám sức khỏe sẽ được bệnh viện hướng dẫn theo mục đích đã đăng ký và kết quả thăm khám thực tế.",750000,990000,Nam: 750.000; nữ: 990.000,Phòng khám/bệnh viện xác nhận,"655-657-659 Lạc Long Quân, P. Bảy Hiền, TP.HCM",1800 0027,Thứ 2-7: 7:30-17:00,https://vmh.vn/dich-vu/goi-kham-suc-khoe-thong-tu-25,cao,,
+GK019,di_lam_di_hoc,Hà Nội,Bệnh viện Đa khoa Hồng Ngọc - Yên Ninh,Khám sức khoẻ đi làm theo TT25,"Người từ đủ 18 tuổi trở lên (Mẫu số 03, Thông tư 25): đi làm, xin việc, đi học",,,,,,,"Số 55 Yên Ninh, phường Ba Đình, Hà Nội",024 3927 5568,Khám bệnh: 7h30 - 17h00 (Thứ 2 - Chủ nhật). Cấp cứu 24/7,,thap,,
+GK020,di_lam_di_hoc,Hà Nội,Bệnh viện Đa khoa Hồng Ngọc - Phúc Trường Minh,Khám sức khoẻ đi làm theo TT25,"Người từ đủ 18 tuổi trở lên (Mẫu số 03, Thông tư 25): đi làm, xin việc, đi học",,,,,,,"Số 8 Châu Văn Liêm, phường Từ Liêm, Hà Nội",024 7300 8866,Khám bệnh: 7h30 - 17h00 (Thứ 2 - Chủ nhật). Cấp cứu 24/7,,thap,,
 GK021,di_lam_di_hoc,Hà Nội,Phòng khám Medlatec,"Giấy khám sức khỏe (cấp giấy chứng nhận) và khám sức khỏe định kỳ dùng cho người từ đủ 18 tuổi (không có yếu tố nước ngoài): theo thông tư 25/2026/TT-BYT: đi làm, đi học.","Người từ đủ 18 tuổi trở lên (Mẫu số 03, Thông tư 25): đi làm, xin việc, đi học","Danh mục khám: Tiền sử, Khám thể lực (Chiều cao, cân nặng, BMI, mạch, huyết áp), Khám lâm sàng: Nội khoa (Tuần hoàn, hô hấp, Tiêu hóa, Thận-tiết niệu-Sinh dục, Nội tiết, Cơ xương khớp, Thần kinh, tâm thần), Ngoại khoa, Da liễu, Sản phụ khoa, Mắt, TMH, RHM. Khám cận lâm sàng: Tổng phân tích máu 18 chỉ số, AST, ALT, Glucose, Ure máu, Creatinin máu, TPT nước tiểu (Bằng máy bán tự động), Xquang tim phổi thẳng KTS.","RIÊNG CƠ SỞ: Khách hàng muốn in thêm 01 bản khám sức khỏe là 106,000đ/ 1 bản.
 Anh/Chị vui lòng NHỊN ĂN, mang theo CMND/CCCD và ẢNH 4X6 NỀN TRẮNG chụp trong 6 tháng gần đây qua khám trong giờ hành chính.",725000,,,Phòng khám/bệnh viện xác nhận,"- Phòng khám đa khoa số 99 Trích Sài, Tây Hồ, Hà Nội (đóng dấu Phòng khám)
-- Phòng khám đa khoa số 3 Khuất Duy Tiến (đóng dấu Phòng khám)",1900 56 56 56,7h00 - 19h00 (Thứ 2 - Chủ nhật),,cao,Loại cơ sở: Phòng khám tư,
+- Phòng khám đa khoa số 3 Khuất Duy Tiến (đóng dấu Phòng khám)",1900 56 56 56,7h00 - 19h00 (Thứ 2 - Chủ nhật),,cao,,
 GK022,di_lam_di_hoc,Hà Nội,BV Quốc Tế MEDLATEC,"Giấy khám sức khỏe (cấp giấy chứng nhận) và khám sức khỏe định kỳ dùng cho người từ đủ 18 tuổi (không có yếu tố nước ngoài): theo thông tư 25/2026/TT-BYT: đi làm, đi học.","Người từ đủ 18 tuổi trở lên (Mẫu số 03, Thông tư 25): đi làm, xin việc, đi học","Danh mục khám: Tiền sử, Khám thể lực (Chiều cao, cân nặng, BMI, mạch, huyết áp), Khám lâm sàng: Nội khoa (Tuần hoàn, hô hấp, Tiêu hóa, Thận-tiết niệu-Sinh dục, Nội tiết, Cơ xương khớp, Thần kinh, tâm thần), Ngoại khoa, Da liễu, Sản phụ khoa, Mắt, TMH, RHM. Khám cận lâm sàng: Tổng phân tích máu 18 chỉ số, AST, ALT, Glucose, Ure máu, Creatinin máu, TPT nước tiểu (Bằng máy bán tự động), Xquang tim phổi thẳng KTS.","RIÊNG CƠ SỞ: Khách hàng muốn in thêm 01 bản khám sức khỏe là 100,000đ/ 1 bản.
-Anh/Chị vui lòng NHỊN ĂN, mang theo CMND/CCCD và ẢNH 4X6 NỀN TRẮNG chụp trong 6 tháng gần đây qua khám trong giờ hành chính.",950000,,,Phòng khám/bệnh viện xác nhận,"Số 108 đường Nguyễn Hoàng, phường Từ Liêm , thành phố Hà Nội ( đóng dấu bệnh viện)",1900 56 56 56,7h00 - 19h00 (Thứ 2 - Chủ nhật),,cao,Loại cơ sở: Bệnh viện tư,
-GK023,di_lam_di_hoc,Hà Nội,Bệnh viện đa khoa Medlatec,"Giấy khám sức khỏe (cấp giấy chứng nhận) và khám sức khỏe định kỳ dùng cho người từ đủ 18 tuổi (không có yếu tố nước ngoài): theo thông tư 25/2026/TT-BYT: đi làm, đi học.","Người từ đủ 18 tuổi trở lên (Mẫu số 03, Thông tư 25): đi làm, xin việc, đi học","Danh mục khám: Tiền sử, Khám thể lực (Chiều cao, cân nặng, BMI, mạch, huyết áp), Khám lâm sàng: Nội khoa (Tuần hoàn, hô hấp, Tiêu hóa, Thận-tiết niệu-Sinh dục, Nội tiết, Cơ xương khớp, Thần kinh, tâm thần), Ngoại khoa, Da liễu, Sản phụ khoa, Mắt, TMH, RHM. Khám cận lâm sàng: Tổng phân tích máu 18 chỉ số, AST, ALT, Glucose, Ure máu, Creatinin máu, TPT nước tiểu (Bằng máy bán tự động), Xquang tim phổi thẳng KTS.","RIÊNG CƠ SỞ: Anh/Chị vui lòng NHỊN ĂN, mang theo CMND/CCCD và ẢNH 4X6 NỀN TRẮNG chụp trong 6 tháng gần đây qua khám trong giờ hành chính.",725000,,,Phòng khám/bệnh viện xác nhận,"số 42 Nghĩa Dũng, Phúc Xá, Ba Đình, Hà Nội",1900 56 56 56,7h00 - 19h00 (Thứ 2 - Chủ nhật),,cao,Loại cơ sở: Bệnh viện tư,
+Anh/Chị vui lòng NHỊN ĂN, mang theo CMND/CCCD và ẢNH 4X6 NỀN TRẮNG chụp trong 6 tháng gần đây qua khám trong giờ hành chính.",950000,,,Phòng khám/bệnh viện xác nhận,"Số 108 đường Nguyễn Hoàng, phường Từ Liêm , thành phố Hà Nội ( đóng dấu bệnh viện)",1900 56 56 56,7h00 - 19h00 (Thứ 2 - Chủ nhật),,cao,,
+GK023,di_lam_di_hoc,Hà Nội,Bệnh viện đa khoa Medlatec,"Giấy khám sức khỏe (cấp giấy chứng nhận) và khám sức khỏe định kỳ dùng cho người từ đủ 18 tuổi (không có yếu tố nước ngoài): theo thông tư 25/2026/TT-BYT: đi làm, đi học.","Người từ đủ 18 tuổi trở lên (Mẫu số 03, Thông tư 25): đi làm, xin việc, đi học","Danh mục khám: Tiền sử, Khám thể lực (Chiều cao, cân nặng, BMI, mạch, huyết áp), Khám lâm sàng: Nội khoa (Tuần hoàn, hô hấp, Tiêu hóa, Thận-tiết niệu-Sinh dục, Nội tiết, Cơ xương khớp, Thần kinh, tâm thần), Ngoại khoa, Da liễu, Sản phụ khoa, Mắt, TMH, RHM. Khám cận lâm sàng: Tổng phân tích máu 18 chỉ số, AST, ALT, Glucose, Ure máu, Creatinin máu, TPT nước tiểu (Bằng máy bán tự động), Xquang tim phổi thẳng KTS.","RIÊNG CƠ SỞ: Anh/Chị vui lòng NHỊN ĂN, mang theo CMND/CCCD và ẢNH 4X6 NỀN TRẮNG chụp trong 6 tháng gần đây qua khám trong giờ hành chính.",725000,,,Phòng khám/bệnh viện xác nhận,"số 42 Nghĩa Dũng, Phúc Xá, Ba Đình, Hà Nội",1900 56 56 56,7h00 - 19h00 (Thứ 2 - Chủ nhật),,cao,,
 GK024,di_lam_di_hoc,Thành phố Hồ Chí Minh,Bệnh viện Quốc tế Becamex,Gói khám sức khỏe theo Thông tư 25/2026/TT-BYT,"Người từ đủ 18 tuổi trở lên (Mẫu số 03, Thông tư 25): đi làm, xin việc, đi học","1. Khám lâm sàng
 - Khám thể lực: Đo mạch, huyết áp, chiều cao, cân nặng, chỉ số BMI
 - Khám Nội tổng quát
@@ -294,7 +294,7 @@ GK024,di_lam_di_hoc,Thành phố Hồ Chí Minh,Bệnh viện Quốc tế Became
 - Định lượng LDL-C
 - Định lượng Triglycerid",,1345000,,,Trang web chính thức của cơ sở,"681 Đại lộ Bình Dương, phường Lái Thiêu, Tp. Hồ Chí Minh","Hotline: (0274) 3 681 681 (phím 1)
 Tư vấn: (0274) 3 681 681 (phím 2)
-Đặt lịch: 1900 2676",,,tb,Loại cơ sở: Bệnh viện tư,
+Đặt lịch: 1900 2676",,,tb,,
 GK025,di_lam_di_hoc,Hà Nội,DYM MEDICAL CENTER HÀ NỘI,Gói khám sức khỏe đi làm theo Thông tư 25/2026/TT-BYT,"Người từ đủ 18 tuổi trở lên (Mẫu số 03, Thông tư 25): đi làm, xin việc, đi học","1. Khám lâm sàng
 - Khám thể lực: Đo mạch, huyết áp, chiều cao, cân nặng, đánh giá chỉ số BMI
 - Khám và tư vấn Nội tổng quát: Hệ tuần hoàn, hô hấp, tiêu hóa, thận – hệ bài tiết, nội tiết, cơ xương khớp, thần kinh, sức khỏe tâm thần
@@ -317,7 +317,7 @@ GK025,di_lam_di_hoc,Hà Nội,DYM MEDICAL CENTER HÀ NỘI,Gói khám sức kh�
 - Xét nghiệm chức năng thận: Ure
 - Đường máu lúc đói (Glucose)
 - Tổng phân tích nước tiểu
-- Tầm soát ung thư cổ tử cung bằng Pap smear (áp dụng cho gói nữ có gia đình)",,1040000,1190000,Nam: 1.040.000; nữ độc thân: 1.040.000; nữ có gia đình: 1.190.000 (thêm Pap smear),Phòng khám/bệnh viện xác nhận,"Tầng Hầm B1, Toà Epic Tower, Ngõ 19 Duy Tân, Phường Cầu Giấy, Tp. Hà Nội",1900 2929 37,8:00 - 18:00,,cao,Loại cơ sở: Phòng khám tư,
+- Tầm soát ung thư cổ tử cung bằng Pap smear (áp dụng cho gói nữ có gia đình)",,1040000,1190000,Nam: 1.040.000; nữ độc thân: 1.040.000; nữ có gia đình: 1.190.000 (thêm Pap smear),Phòng khám/bệnh viện xác nhận,"Tầng Hầm B1, Toà Epic Tower, Ngõ 19 Duy Tân, Phường Cầu Giấy, Tp. Hà Nội",1900 2929 37,8:00 - 18:00,,cao,,
 GK026,di_lam_di_hoc,Thành phố Hồ Chí Minh,DYM MEDICAL CENTER SÀI GÒN,Gói khám sức khỏe đi làm theo Thông tư 25/2026/TT-BYT,"Người từ đủ 18 tuổi trở lên (Mẫu số 03, Thông tư 25): đi làm, xin việc, đi học","1. Khám lâm sàng
 - Khám thể lực: Đo mạch, huyết áp, chiều cao, cân nặng, đánh giá chỉ số BMI
 - Khám và tư vấn Nội tổng quát: Hệ tuần hoàn, hô hấp, tiêu hóa, thận – hệ bài tiết, nội tiết, cơ xương khớp, thần kinh, sức khỏe tâm thần
@@ -340,7 +340,7 @@ GK026,di_lam_di_hoc,Thành phố Hồ Chí Minh,DYM MEDICAL CENTER SÀI GÒN,Gó
 - Xét nghiệm chức năng thận: Ure
 - Đường máu lúc đói (Glucose)
 - Tổng phân tích nước tiểu
-- Tầm soát ung thư cổ tử cung bằng Pap smear (áp dụng cho gói nữ có gia đình)",,1040000,1190000,Nam: 1.040.000; nữ độc thân: 1.040.000; nữ có gia đình: 1.190.000 (thêm Pap smear),Phòng khám/bệnh viện xác nhận,"Phòng B101–B103, Tầng hầm 1, tòa nhà mPlaza Saigon, số 39 Lê Duẩn, Phường Sài Gòn, TP Hồ Chí Minh, Việt Nam.",1900 2929 37,8:00 - 18:00,,cao,Loại cơ sở: Phòng khám tư,
+- Tầm soát ung thư cổ tử cung bằng Pap smear (áp dụng cho gói nữ có gia đình)",,1040000,1190000,Nam: 1.040.000; nữ độc thân: 1.040.000; nữ có gia đình: 1.190.000 (thêm Pap smear),Phòng khám/bệnh viện xác nhận,"Phòng B101–B103, Tầng hầm 1, tòa nhà mPlaza Saigon, số 39 Lê Duẩn, Phường Sài Gòn, TP Hồ Chí Minh, Việt Nam.",1900 2929 37,8:00 - 18:00,,cao,,
 GK027,di_lam_di_hoc,Thành phố Hồ Chí Minh,DYM MEDICAL CENTER PHÚ MỸ HƯNG,Gói khám sức khỏe đi làm theo Thông tư 25/2026/TT-BYT,"Người từ đủ 18 tuổi trở lên (Mẫu số 03, Thông tư 25): đi làm, xin việc, đi học","1. Khám lâm sàng
 - Khám thể lực: Đo mạch, huyết áp, chiều cao, cân nặng, đánh giá chỉ số BMI
 - Khám và tư vấn Nội tổng quát: Hệ tuần hoàn, hô hấp, tiêu hóa, thận – hệ bài tiết, nội tiết, cơ xương khớp, thần kinh, sức khỏe tâm thần
@@ -363,16 +363,16 @@ GK027,di_lam_di_hoc,Thành phố Hồ Chí Minh,DYM MEDICAL CENTER PHÚ MỸ HƯ
 - Xét nghiệm chức năng thận: Ure
 - Đường máu lúc đói (Glucose)
 - Tổng phân tích nước tiểu
-- Tầm soát ung thư cổ tử cung bằng Pap smear (áp dụng cho gói nữ có gia đình)",,1040000,1190000,Nam: 1.040.000; nữ độc thân: 1.040.000; nữ có gia đình: 1.190.000 (thêm Pap smear),Phòng khám/bệnh viện xác nhận,"Phòng 3A01, Tầng 3A, Tòa nhà The Grace, 71 Hoàng Văn Thái, Phường Tân Mỹ, Tp. Hồ Chí Minh",1900 2929 37,8:00 - 18:00,,cao,Loại cơ sở: Phòng khám tư,
+- Tầm soát ung thư cổ tử cung bằng Pap smear (áp dụng cho gói nữ có gia đình)",,1040000,1190000,Nam: 1.040.000; nữ độc thân: 1.040.000; nữ có gia đình: 1.190.000 (thêm Pap smear),Phòng khám/bệnh viện xác nhận,"Phòng 3A01, Tầng 3A, Tòa nhà The Grace, 71 Hoàng Văn Thái, Phường Tân Mỹ, Tp. Hồ Chí Minh",1900 2929 37,8:00 - 18:00,,cao,,
 GK028,di_lam_di_hoc,Hà Nội,Bệnh viện Giao Thông vận tải,Gói khám sức khỏe đi làm theo Thông tư 25/2026/TT-BYT,"Người từ đủ 18 tuổi trở lên (Mẫu số 03, Thông tư 25): đi làm, xin việc, đi học",,,,,,,"Số 169, Phố Huỳnh Thúc Kháng, phường Láng, thành phố Hà Nội",0911.233.209,"Khám chữa bệnh từ thứ 2 đến thứ 6:
 Sáng: 7h30 - 12h00
-Chiều: 13h - 16h30",,thap,Loại cơ sở: Bệnh viện công,
+Chiều: 13h - 16h30",,thap,,
 GK029,di_lam_di_hoc,Hà Nội,Bệnh viện Đại học Y Hà Nội,"Giấy chứng nhận SK dùng cho người từ đủ 18 tuổi trở lên (mẫu số 3, khổ A3, theo Thông tư 25 của BYT): Giấy khám sức khoẻ đi làm","Người từ đủ 18 tuổi trở lên (Mẫu số 03, Thông tư 25): đi làm, xin việc, đi học","Thực hiện đầy đủ các cận lâm sàng theo quy định tại Mục 1, Phần III, Mẫu số 03, Phụ lục XXIV bao gồm: Xét nghiệm máu, nước tiểu, chẩn đoán hình ảnh, thăm dò chức năng,... chi phí khoảng 350.000 đồng.Giấy chứng nhận SK đi học, đi làm:
 Nam: 195.000 đồng/bản, Nữ: 245.000 đồng/bản, từ bản thứ 2: 10.000 đồng/bản.
 Lưu ý về xét nghiệm và kỹ thuật cận lâm sàng:
 KSK đi học, đi làm: Thực hiện đầy đủ các cận lâm sàng theo quy định tại Mục 1, Phần III, Mẫu số 03, Phụ lục XXIV bao gồm: Xét nghiệm máu, nước tiểu, chẩn đoán hình ảnh, thăm dò chức năng,... chi phí khoảng 350.000 đồng.","RIÊNG CƠ SỞ: Từ bản thứ 2 giá 10.000đ/bản
-Anh/Chị vui lòng đem theo ảnh 4x6, CCCD đến trực tiếp Quầy 11, tầng 1 nhà A2, cơ sở Tôn Thất Tùng hoặc Quầy tiếp đón G1 cơ sở Hoàng Mai.",545000,595000,Nam: 545.000; nữ: 595.000,Phòng khám/bệnh viện xác nhận,"Số 1 Tôn Thất Tùng, Kim Liên, HN",19006422,,,cao,Loại cơ sở: Bệnh viện công,
-GK030,di_lam_di_hoc,Hà Nội,Bệnh viện Đa khoa An Việt,Gói khám sức khỏe đi làm theo Thông tư 25/2026/TT-BYT,"Người từ đủ 18 tuổi trở lên (Mẫu số 03, Thông tư 25): đi làm, xin việc, đi học",Khám lâm sàng và cận lâm sang theo chuẩn thông tư 25,,1000000,,,Phòng khám/bệnh viện xác nhận,"1E Trường Chinh, Tương Mai, Hà Nội",0965 983 773,"Thứ 2 - Thứ 7, Sáng: 7h30 - 12h00, Chiều: 13h00 - 16h30",,cao,Loại cơ sở: Bệnh viện tư,
+Anh/Chị vui lòng đem theo ảnh 4x6, CCCD đến trực tiếp Quầy 11, tầng 1 nhà A2, cơ sở Tôn Thất Tùng hoặc Quầy tiếp đón G1 cơ sở Hoàng Mai.",545000,595000,Nam: 545.000; nữ: 595.000,Phòng khám/bệnh viện xác nhận,"Số 1 Tôn Thất Tùng, Kim Liên, HN",19006422,,,cao,,
+GK030,di_lam_di_hoc,Hà Nội,Bệnh viện Đa khoa An Việt,Gói khám sức khỏe đi làm theo Thông tư 25/2026/TT-BYT,"Người từ đủ 18 tuổi trở lên (Mẫu số 03, Thông tư 25): đi làm, xin việc, đi học",Khám lâm sàng và cận lâm sang theo chuẩn thông tư 25,,1000000,,,Phòng khám/bệnh viện xác nhận,"1E Trường Chinh, Tương Mai, Hà Nội",0965 983 773,"Thứ 2 - Thứ 7, Sáng: 7h30 - 12h00, Chiều: 13h00 - 16h30",,cao,,
 GK031,di_lam_di_hoc,Thành phố Hồ Chí Minh,Bệnh viện Thống Nhất,Khám sức khỏe theo Thông tư 25,"Người từ đủ 18 tuổi trở lên (Mẫu số 03, Thông tư 25): đi làm, xin việc, đi học","1. Khám lâm sàng
 - Khám Nội tổng quát
 - Khám chuyên khoa Ngoại
@@ -391,8 +391,8 @@ GK031,di_lam_di_hoc,Thành phố Hồ Chí Minh,Bệnh viện Thống Nhất,Kh�
 - Xét nghiệm chức năng gan: AST (GOT)
 - Xét nghiệm chức năng gan: ALT (GPT)",,675400,,,Trang web chính thức của cơ sở,"01 Lý Thường Kiệt, phường Tân Sơn Nhất (Cổng 5, Khoa Khám bệnh theo yêu cầu)","0332861899 (khám sức khỏe, Zalo)
 0909810781 (khám sức khỏe, Zalo)
-1900234547","Thứ 2 đến Thứ 6: 07:00-11:30, 13:00-16:30. Thứ 7 cần gọi xác nhận",https://bvtn.org.vn/kham-suc-khoe-dinh-ky/,tb,Loại cơ sở: Bệnh viện tư,
-GK032,di_lam_di_hoc,Hà Nội,Bệnh viện E,"Khám cấp giấy chứng nhận sức khỏe đi học, đi làm","Người từ đủ 18 tuổi trở lên (Mẫu số 03, Thông tư 25): đi làm, xin việc, đi học",,"RIÊNG CƠ SỞ: Trường hợp bạn muốn làm thêm tờ thứ 2 trở đi, phí sao phụ thu là 30.000đ/bản. Khi đến khám, bạn cần mang theo CMT( CCCD) và chuẩn bị số lượng ảnh 4*6 tương ứng với số lượng giấy khám bạn cần làm nhé! Lưu ý chụp ảnh thẻ trên phông nền màu trắng",200000,,,Phòng khám/bệnh viện xác nhận,"89 Trần Cung, Nghĩa Tân, Cầu Giấy, Hà Nội, Nghĩa Tân, Cầu Giấy, Hà Nội",1900 1548,,,cao,Loại cơ sở: Bệnh viện công,
+1900234547","Thứ 2 đến Thứ 6: 07:00-11:30, 13:00-16:30. Thứ 7 cần gọi xác nhận",https://bvtn.org.vn/kham-suc-khoe-dinh-ky/,tb,,
+GK032,di_lam_di_hoc,Hà Nội,Bệnh viện E,"Khám cấp giấy chứng nhận sức khỏe đi học, đi làm","Người từ đủ 18 tuổi trở lên (Mẫu số 03, Thông tư 25): đi làm, xin việc, đi học",,"RIÊNG CƠ SỞ: Trường hợp bạn muốn làm thêm tờ thứ 2 trở đi, phí sao phụ thu là 30.000đ/bản. Khi đến khám, bạn cần mang theo CMT( CCCD) và chuẩn bị số lượng ảnh 4*6 tương ứng với số lượng giấy khám bạn cần làm nhé! Lưu ý chụp ảnh thẻ trên phông nền màu trắng",200000,,,Phòng khám/bệnh viện xác nhận,"89 Trần Cung, Nghĩa Tân, Cầu Giấy, Hà Nội, Nghĩa Tân, Cầu Giấy, Hà Nội",1900 1548,,,cao,,
 GK033,di_lam_di_hoc,Thành phố Hồ Chí Minh,Phòng khám đa khoa DHA Healthcare,GÓI KHÁM THÔNG TƯ SỐ 25/2026/TT-BYT đi học đi làm,"Người từ đủ 18 tuổi trở lên (Mẫu số 03, Thông tư 25): đi làm, xin việc, đi học","1. Khám lâm sàng
 - Khám thể lực: Đo chiều cao, cân nặng, BMI, huyết áp, mạch
 - Khám Nội tổng quát
@@ -413,8 +413,8 @@ GK033,di_lam_di_hoc,Thành phố Hồ Chí Minh,Phòng khám đa khoa DHA Health
 - Xét nghiệm chức năng thận: Ure
 - Xét nghiệm chức năng gan: AST (GOT)
 - Xét nghiệm chức năng gan: ALT (GPT)
-- Tổng phân tích nước tiểu",,500000,,,Phòng khám/bệnh viện xác nhận,"221 - 221Bis Nguyễn Thị Minh Khai, Phường Cầu Ông Lãnh, TP. Hồ Chí Minh.",1900 1115 - 091 555 8810,"Thứ Hai đến Thứ Bảy, 7 giờ 30 đến 17 giờ 00",,cao,Loại cơ sở: Phòng khám tư,
-GK034,di_lam_di_hoc,Thành phố Hồ Chí Minh,Sim Medical Center,Gói khám sức khoẻ đi làm theo TT25,"Người từ đủ 18 tuổi trở lên (Mẫu số 03, Thông tư 25): đi làm, xin việc, đi học","Gói khám bao gồm: Khám tổng quát, khám phụ khoa (với nữ) công thức máu, đường đói, chức năng gan, thận, tổng phân tích nước tiểu, Xquang phổi.",RIÊNG CƠ SỞ: Cần nhịn ăn 8 tiếng chỉ uống nước lọc trước khi đến.,695000,,,Phòng khám/bệnh viện xác nhận,"Toà nhà Richstar 2 - RS5, 239-241 đường Hòa Bình, phường Phú Thạnh, Thành phố Hồ Chí Minh",1900 25 25 35,7:30 - 17:00 (Thứ 2 - Chủ nhật),,cao,Loại cơ sở: Phòng khám tư,
+- Tổng phân tích nước tiểu",,500000,,,Phòng khám/bệnh viện xác nhận,"221 - 221Bis Nguyễn Thị Minh Khai, Phường Cầu Ông Lãnh, TP. Hồ Chí Minh.",1900 1115 - 091 555 8810,"Thứ Hai đến Thứ Bảy, 7 giờ 30 đến 17 giờ 00",,cao,,
+GK034,di_lam_di_hoc,Thành phố Hồ Chí Minh,Sim Medical Center,Gói khám sức khoẻ đi làm theo TT25,"Người từ đủ 18 tuổi trở lên (Mẫu số 03, Thông tư 25): đi làm, xin việc, đi học","Gói khám bao gồm: Khám tổng quát, khám phụ khoa (với nữ) công thức máu, đường đói, chức năng gan, thận, tổng phân tích nước tiểu, Xquang phổi.",RIÊNG CƠ SỞ: Cần nhịn ăn 8 tiếng chỉ uống nước lọc trước khi đến.,695000,,,Phòng khám/bệnh viện xác nhận,"Toà nhà Richstar 2 - RS5, 239-241 đường Hòa Bình, phường Phú Thạnh, Thành phố Hồ Chí Minh",1900 25 25 35,7:30 - 17:00 (Thứ 2 - Chủ nhật),,cao,,
 GK035,di_lam_di_hoc,Hà Nội,Phòng khám SBB,Khám tổng quát để lấy giấy khám sức khỏe đi học/đi làm,"Người từ đủ 18 tuổi trở lên (Mẫu số 03, Thông tư 25): đi làm, xin việc, đi học","- Đo mạch, huyết áp
 - Đo thị lực và khám mắt
 - Khám Tai - Mũi - Họng
@@ -427,7 +427,7 @@ GK035,di_lam_di_hoc,Hà Nội,Phòng khám SBB,Khám tổng quát để lấy gi
 - Căn cước công dân hoặc sử dụng ứng dụng VNeID.
 - 01 Ảnh chân dung KT: 4x6 cm (01 giấy cần 01 ảnh, anh/chị có thể chụp tại Phòng khám với phí 30.000đ nếu không có sẵn ảnh)
 🔹 Không cần hẹn lịch trước khi tới khám
-Sau khi khám nhận kết quả ngay",650000,,,Phòng khám/bệnh viện xác nhận,"199 Trường Chinh, Phương Liệt, Hà Nội, Việt Nam",0982072499,7:30 - 17:00 (Thứ 2 - Chủ nhật),,cao,Loại cơ sở: Phòng khám tư,
+Sau khi khám nhận kết quả ngay",650000,,,Phòng khám/bệnh viện xác nhận,"199 Trường Chinh, Phương Liệt, Hà Nội, Việt Nam",0982072499,7:30 - 17:00 (Thứ 2 - Chủ nhật),,cao,,
 GK036,di_lam_di_hoc,Hà Nội,Bệnh viện Đa khoa Bảo Sơn,Giấy khám sức khỏe để xin việc,"Người từ đủ 18 tuổi trở lên (Mẫu số 03, Thông tư 25): đi làm, xin việc, đi học","Danh mục khám theo thông tư 25 bao gồm:
 Khám Nội tổng hợp
 Khám Ngoại tổng hợp
@@ -443,10 +443,10 @@ Tổng phân tích tế bào máu ngoại vi
 Đo hoạt độ AST (GOT)
 Đo hoạt độ ALT (GPT)
 Tổng phân tích nước tiểu
-Chụp X-quang ngực thẳng",,1040500,1190500,Nam: 1.040.500; nữ: 1.190.500,Phòng khám/bệnh viện xác nhận,"52 Nguyễn Chí Thanh, Đống Đa, Hà Nội",1900 599 858,Từ thứ 2 đến Chủ nhật; 07h30- 21h00; Các ngày Lễ; 07h30- 21h00 (tùy vào tình hình hoạt động thực tế của Bệnh viện),,cao,Loại cơ sở: Bệnh viện tư,
-GK037,di_lam_di_hoc,Thành phố Hồ Chí Minh,Bệnh viện An Bình,Giấy khám sức khoẻ đi làm theo TT25,"Người từ đủ 18 tuổi trở lên (Mẫu số 03, Thông tư 25): đi làm, xin việc, đi học",Danh mục bao gồm khám lâm sàng và cận lâm sàng theo TT25,,583000,,,Phòng khám/bệnh viện xác nhận,"146 An Bình, Phường An Đông, TP. Hồ Chí Minh.",(028)39.234.359 – (028)39.234.260,Hành chính: 7g00 – 16g30 (Thứ 2 – Thứ 6).,,cao,Loại cơ sở: Phòng khám tư,
-GK038,di_lam_di_hoc,Thành phố Hồ Chí Minh,Phòng khám Đa khoa Vigor Health,Giấy khám sức khoẻ đi làm theo TT25,"Người từ đủ 18 tuổi trở lên (Mẫu số 03, Thông tư 25): đi làm, xin việc, đi học",Danh mục bao gồm khám lâm sàng và cận lâm sàng theo TT25,,1500000,,,Phòng khám/bệnh viện xác nhận,"100-102-102A-104-106-108 Trương Định, Phường Nhiêu Lộc, Thành phố Hồ Chí Minh",1900 1856,7:30 - 17:00 (Thứ 2 - Chủ nhật),,cao,Loại cơ sở: Phòng khám tư,Trả hồ sơ sau 2-3 ngày làm việc
+Chụp X-quang ngực thẳng",,1040500,1190500,Nam: 1.040.500; nữ: 1.190.500,Phòng khám/bệnh viện xác nhận,"52 Nguyễn Chí Thanh, Đống Đa, Hà Nội",1900 599 858,Từ thứ 2 đến Chủ nhật; 07h30- 21h00; Các ngày Lễ; 07h30- 21h00 (tùy vào tình hình hoạt động thực tế của Bệnh viện),,cao,,
+GK037,di_lam_di_hoc,Thành phố Hồ Chí Minh,Bệnh viện An Bình,Giấy khám sức khoẻ đi làm theo TT25,"Người từ đủ 18 tuổi trở lên (Mẫu số 03, Thông tư 25): đi làm, xin việc, đi học",Danh mục bao gồm khám lâm sàng và cận lâm sàng theo TT25,,583000,,,Phòng khám/bệnh viện xác nhận,"146 An Bình, Phường An Đông, TP. Hồ Chí Minh.",(028)39.234.359 – (028)39.234.260,Hành chính: 7g00 – 16g30 (Thứ 2 – Thứ 6).,,cao,,
+GK038,di_lam_di_hoc,Thành phố Hồ Chí Minh,Phòng khám Đa khoa Vigor Health,Giấy khám sức khoẻ đi làm theo TT25,"Người từ đủ 18 tuổi trở lên (Mẫu số 03, Thông tư 25): đi làm, xin việc, đi học",Danh mục bao gồm khám lâm sàng và cận lâm sàng theo TT25,,1500000,,,Phòng khám/bệnh viện xác nhận,"100-102-102A-104-106-108 Trương Định, Phường Nhiêu Lộc, Thành phố Hồ Chí Minh",1900 1856,7:30 - 17:00 (Thứ 2 - Chủ nhật),,cao,,Trả hồ sơ sau 2-3 ngày làm việc
 GK039,di_lam_di_hoc,Hà Nội,Bệnh viện Đại học Phenikaa,"Khám sức khỏe chuẩn Thông tư 25/2026/TT-BYT cho học sinh, sinh viên, người đi làm","Người từ đủ 18 tuổi trở lên (Mẫu số 03, Thông tư 25): đi làm, xin việc, đi học",Danh mục bao gồm khám lâm sàng và cận lâm sàng theo TT25,"RIÊNG CƠ SỞ: - Mang theo giấy tờ tùy thân (CCCD/CMND);
-- Mang theo ảnh chân dung kích cỡ 4×6 cm (Ảnh chụp không quá 6 tháng).",1000000,,,Phòng khám/bệnh viện xác nhận,"Tổ 5 Hòe Thị, Phường Xuân Phương, HN",1900 2262,7:30 - 17:00 (Thứ 2 - Chủ nhật),,cao,Loại cơ sở: Bệnh viện tư,
+- Mang theo ảnh chân dung kích cỡ 4×6 cm (Ảnh chụp không quá 6 tháng).",1000000,,,Phòng khám/bệnh viện xác nhận,"Tổ 5 Hòe Thị, Phường Xuân Phương, HN",1900 2262,7:30 - 17:00 (Thứ 2 - Chủ nhật),,cao,,
 GK040,di_lam_di_hoc,Hà Nội,Phòng khám Đa Khoa Quốc Tế An Đạt,Khám sức khoẻ xin việc làm theo TT25,"Người từ đủ 18 tuổi trở lên (Mẫu số 03, Thông tư 25): đi làm, xin việc, đi học","- Khám lâm sàng các chuyên khoa: Nội, Tai Mũi Họng, Mắt, Răng Hàm Mặt, Ngoại, Da liễu, Sản phụ khoa (dành cho nữ).
-- Cận lâm sàng: Xét nghiệm máu, xét nghiệm nước tiểu, chụp X-quang tim phổi",,460000,,,Phòng khám/bệnh viện xác nhận,"Số 37, đường 70, Hà Đông, Hà Nội",098 164 6479,7:30 - 17:00 (Thứ 2 - Chủ nhật),,cao,Loại cơ sở: Phòng khám tư,
+- Cận lâm sàng: Xét nghiệm máu, xét nghiệm nước tiểu, chụp X-quang tim phổi",,460000,,,Phòng khám/bệnh viện xác nhận,"Số 37, đường 70, Hà Đông, Hà Nội",098 164 6479,7:30 - 17:00 (Thứ 2 - Chủ nhật),,cao,,

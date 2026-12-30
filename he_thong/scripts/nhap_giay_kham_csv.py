@@ -69,7 +69,7 @@ for i, r in enumerate(rows, 1):
         "danh_muc": dm, "luu_y": f"RIÊNG CƠ SỞ: {luu}" if luu else "",
         "gia_tu": gia_tu, "gia_den": gia_den, "gia_ghi": ghi, "nguon_gia": NGUON[tc],
         "dia_chi": dia, "dien_thoai": sdt, "gio_lam_viec": gio, "link_nguon": r["Trang nguồn"],
-        "do_tin_cay": tc, "ghi_chu": f"Loại cơ sở: {r['Loại cơ sở']}" if r["Loại cơ sở"] else "",
+        "do_tin_cay": tc, "ghi_chu": "",
         "thoi_gian_kham": r["Trả kết quả"],
     })
 
