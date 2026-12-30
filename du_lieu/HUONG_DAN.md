@@ -168,7 +168,7 @@ Dữ liệu tham khảo về khám sức khỏe lái xe ở các cơ sở Bookin
 
 ## giay_kham/ (chỉ dùng cho trợ lý khám sức khỏe đi làm, đi học, visa)
 
-- `goi_tham_khao.csv`: nơi khám tham khảo (cơ sở BookingCare chưa hợp tác, không có nút đặt lịch), **cùng cột với `lai_xe/goi_tham_khao.csv`**, nên dùng lại được mẫu Google Sheet của lái xe. Hiện chưa có dòng nào: đội điền Sheet rồi chép vào đây.
+- `goi_tham_khao.csv`: nơi khám tham khảo (cơ sở BookingCare chưa hợp tác, không có nút đặt lịch), **cùng cột với `lai_xe/goi_tham_khao.csv`**, nên dùng lại được mẫu Google Sheet của lái xe. Có 40 gói đi làm/đi học ở Hà Nội và TP.HCM, chuyển từ Sheet "Gói khám sức khỏe xin việc" bằng `python3 he_thong/scripts/nhap_giay_kham_csv.py <file Sheet tải về .csv> du_lieu/giay_kham/goi_tham_khao.csv` (chạy lại lệnh này khi Sheet đổi: nó ghi đè cả file).
   - `ma`: mã không trùng, ví dụ `GK001`.
   - `chi_dung_cho`: `di_lam_di_hoc`, `visa` hoặc `work_permit`. Dòng có giá trị khác bị bỏ qua.
   - `tinh`: viết như `co_so/co_so.csv` (`Hà Nội`, `Thành phố Hồ Chí Minh`, `Đà Nẵng`...).
