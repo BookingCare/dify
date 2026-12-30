@@ -4,7 +4,8 @@ Merges what the latest question says (Parameter Extractor outputs) into the need
 (conversation.nhu_cau, JSON) and builds yeu_cau, the request the next step sends to the Catalog (POST /giay_kham,
 he_thong/catalog/giay_kham.py). The same rules as the driving-licence bot (bot_lai_xe/gop_nhu_cau.py): a value the
 customer gives replaces the old one; a new price replaces both bounds; changing province drops the old area;
-gender (Nam / Nữ) is kept like the rest; the document is always đi làm (the bot serves only work check-ups); bo_gia / bo_khu_vuc drop them. doi_nhu_cau: the conditions changed this turn.
+gender (Nam / Nữ) is kept like the rest; the document is always đi làm (the bot serves only work check-ups); bo_gia / bo_khu_vuc drop them. doi_nhu_cau: the conditions changed this turn; a changed area, gender, price or age
+with the province known always searches the places again (tim_noi_kham).
 """
 import json
 
@@ -47,7 +48,10 @@ def main(truoc: str, tinh: str, khu_vuc: str, do_tuoi, gia_toi_thieu, gia_toi_da
     co_so = (co_so or "").strip()
     nhu["co_so"] = co_so  # only this turn
     khac = str(noi_khac).lower() == "true"
-    tim = str(tim_noi_kham).lower() == "true" or bool(co_so) or khac
+    # a condition of the search changed (area, gender, price, age) and the province is known: list the places again,
+    # whatever the extractor said (it sometimes misses tim_noi_kham for "khám xin việc ở Hà Nội" or "mình là nam")
+    doi_dk = any(nhu.get(k) != cu.get(k) for k in ("tinh", "khu_vuc", "gioi_tinh", "gia_toi_thieu", "gia_toi_da", "do_tuoi"))
+    tim = str(tim_noi_kham).lower() == "true" or bool(co_so) or khac or (doi_dk and bool(nhu.get("tinh")))
     dat, tg = str(muon_dat_lich).lower() == "true", str(hoi_thoi_gian).lower() == "true"
     hoi = (cau_hoi or "").strip() or (query or "").strip()
     yeu_cau = {
