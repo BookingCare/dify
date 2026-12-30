@@ -185,15 +185,23 @@ button{font-family:inherit}
   var BOTS = {
     "2SRQSFcWYtvqzkT8": LAI_XE,
     "PKr1eAJCz19r5oQ9": GIAY_KHAM,
-    "88bzHBhVwM7eR49V": { title: "Tư vấn gói khám BookingCare", params: {"opening_statement": "Xin chào! Mình có thể giúp bạn tìm gói khám sức khỏe phù hợp tại BookingCare. Bạn quan tâm gói nào?", "suggested_questions": ["Khám sức khỏe lái xe", "Khám lấy giấy đi làm, visa,...", "Khám tổng quát", "Khám sức khỏe doanh nghiệp"]} }
+    "88bzHBhVwM7eR49V": { title: "Tư vấn gói khám BookingCare", params: {"opening_statement": "Xin chào! Mình có thể giúp bạn tìm gói khám sức khỏe phù hợp tại BookingCare. Bạn quan tâm gói nào?", "suggested_questions": ["Khám sức khỏe lái xe", "Khám sức khỏe đi làm", "Khám lấy giấy đi học, visa,...", "Khám tổng quát", "Khám sức khỏe doanh nghiệp"]} }
   };
   var CODE = location.pathname.split("/").filter(Boolean).pop() || "";
+  // Trang gói khám: bấm gợi ý "Khám sức khỏe lái xe" / "Khám sức khỏe đi làm" thì mở trang của bot riêng
+  // (laixe / giaykham, cùng môi trường: trang *.dev.bookingcare.vn mở bản .dev) thay vì hỏi bot gói khám.
+  var CHUYEN_BOT = { "88bzHBhVwM7eR49V": [[/lái xe/i, "laixe"], [/^Khám sức khỏe đi làm$/i, "giaykham"]] };
+  function chuyenBot(q) {
+    var r = (CHUYEN_BOT[CODE] || []).filter(function (x) { return x[0].test(q); })[0];
+    return r ? "https://" + r[1] + (/\.dev\./.test(location.hostname) ? ".dev" : "") + ".bookingcare.vn/" : "";
+  }
   // Sự kiện cho Google Tag Manager (đo chuyển đổi). Không gửi nội dung tin nhắn của khách.
   //   chat_start          tin đầu tiên của một cuộc trò chuyện
   //   chat_message_sent   mỗi tin khách gửi; chat_source: nhap | goi_y | form | nut | gui_lai
   //   chat_link_click     bấm nút dẫn ra ngoài trong câu trả lời (vd. "Đặt lịch gói này"); link_url, link_text
   //   chat_phone_reveal   bấm "Xem số điện thoại" và số đã hiện; catalog_ma
   //   chat_phone_call     bấm vào số đã hiện để gọi; catalog_ma
+  //   chat_switch_bot     bấm gợi ý mở bot riêng (lái xe, đi làm) trên trang gói khám; link_url, link_text
   //   chat_contact_click  bấm Zalo hay số tổng đài BookingCare trong khối liên hệ (link qua Catalog /lien_he); kenh: zalo | goi
   function track(name, data) {
     var e = { event: name, chat_app: CODE, chat_bot: (BOTS[CODE] || {}).title || "" };
@@ -566,7 +574,13 @@ button{font-family:inherit}
       var box = el("div", "sugs");
       params.suggested_questions.forEach(function (q) {
         var b = el("button", "sug"); b.type = "button"; b.textContent = q;
-        b.addEventListener("click", function () { send(q, "goi_y"); }); box.appendChild(b);
+        b.addEventListener("click", function () {
+          var u = chuyenBot(q);
+          if (!u) return send(q, "goi_y");
+          track("chat_switch_bot", { link_url: u, link_text: q });
+          location.href = u;
+        });
+        box.appendChild(b);
       });
       $msgs.appendChild(box);
     }

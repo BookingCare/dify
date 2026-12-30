@@ -333,8 +333,11 @@ def main():
             "features": {
                 "opening_statement": "Xin chào! Mình có thể giúp bạn tìm gói khám sức khỏe phù hợp tại BookingCare. "
                                      "Bạn quan tâm gói nào?",
-                "suggested_questions": ["Khám tổng quát", "Khám sức khỏe doanh nghiệp", "Khám sức khỏe lái xe",
-                                        "Khám lấy giấy đi làm, visa,..."],
+                # "Khám sức khỏe lái xe" and "Khám sức khỏe đi làm" open their own bots
+                # (chat_frontend/chat.html, CHUYEN_BOT); keep these two labels in step with it.
+                "suggested_questions": ["Khám sức khỏe lái xe", "Khám sức khỏe đi làm",
+                                        "Khám lấy giấy đi học, visa,...", "Khám tổng quát",
+                                        "Khám sức khỏe doanh nghiệp"],
                 "suggested_questions_after_answer": {"enabled": False}, "retriever_resource": {"enabled": False},
                 "sensitive_word_avoidance": {"enabled": False}, "speech_to_text": {"enabled": False},
                 "text_to_speech": {"enabled": False, "language": "", "voice": ""}, "file_upload": {},

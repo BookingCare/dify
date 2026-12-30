@@ -39,10 +39,11 @@
   "features": {
    "opening_statement": "Xin chào! Mình có thể giúp bạn tìm gói khám sức khỏe phù hợp tại BookingCare. Bạn quan tâm gói nào?",
    "suggested_questions": [
-    "Khám tổng quát",
-    "Khám sức khỏe doanh nghiệp",
     "Khám sức khỏe lái xe",
-    "Khám lấy giấy đi làm, visa,..."
+    "Khám sức khỏe đi làm",
+    "Khám lấy giấy đi học, visa,...",
+    "Khám tổng quát",
+    "Khám sức khỏe doanh nghiệp"
    ],
    "suggested_questions_after_answer": {
     "enabled": false
